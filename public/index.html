@@ -4,154 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3 Degrees · Seismo</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23155eef'/><text x='16' y='21' font-size='14' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>3°</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234338ca'/><text x='16' y='21.5' font-size='14' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>3°</text></svg>">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo">3°</span>
-      <div>
-        <div class="brand-name">3 Degrees</div>
-        <div class="brand-sub">Lead resolution · Seismo</div>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#/">
+        <span class="logo">3°</span>
+        <span><span class="brand-name">3 Degrees</span><span class="brand-sub">by Seismo</span></span>
+      </a>
+      <nav class="nav">
+        <a href="#/" data-nav="prospect"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Prospect</a>
+        <a href="#/lists" data-nav="lists"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Lists</a>
+        <a href="#/sequences" data-nav="sequences"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.2z"/><path d="M8 9h8M8 12h5"/></svg>Sequences</a>
+        <a href="#/activity" data-nav="activity"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Activity</a>
+        <a href="#/import" data-nav="import"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Import</a>
+      </nav>
+      <div class="sidebar-foot">
+        <span id="mock-badge" class="chip amber" hidden title="Hunter responses are faked: no credits are spent">Mock data</span>
+        <span id="send-badge" class="chip neutral" hidden title="Emails go to the outbox, nothing is delivered">Sending simulated</span>
+        <span id="credits" class="credits">…</span>
+        <a href="#/settings" data-nav="settings" class="settings-link"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
       </div>
-    </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="list" role="tab" aria-selected="true">Resolve a list</button>
-      <button class="tab" data-tab="company" role="tab" aria-selected="false">Leads at a company</button>
-    </nav>
-    <div class="account">
-      <span id="mock-badge" class="badge warn" hidden>Mock data</span>
-      <span id="credits" class="credits" title="Hunter.io credits remaining this period">Credits: …</span>
-    </div>
-  </header>
-
-  <main>
-    <!-- ───────────── Resolve a list ───────────── -->
-    <section id="tab-list" class="panel">
-      <div class="input-card card">
-        <div class="card-head">
-          <h2>Who do you want to reach?</h2>
-          <p class="muted">Paste a list or drop a CSV. Any mix works: names, titles, companies, domains, LinkedIn URLs, emails. One person per line.</p>
-        </div>
-        <textarea id="list-input" spellcheck="false" placeholder="Jane Doe, VP Sales, Acme
-https://www.linkedin.com/in/john-smith
-Priya Patel - Head of Marketing at globex.io
-jane@initech.com
-Hooli, CTO
-
-…or paste a CSV with headers: name, title, company, domain, linkedin, email"></textarea>
-        <div class="input-actions">
-          <label class="file-btn btn ghost">
-            <input id="file-input" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
-            Upload CSV
-          </label>
-          <button id="sample-btn" class="btn ghost" type="button">Try a sample</button>
-          <span class="spacer"></span>
-          <label class="check"><input type="checkbox" id="opt-verify" checked> Verify emails</label>
-          <label class="check" title="Fills in name, title, location and company details. About 1 extra credit per person."><input type="checkbox" id="opt-enrich"> Enrich profiles</label>
-          <button id="preview-btn" class="btn" type="button">Preview</button>
-        </div>
-      </div>
-
-      <div id="preview" class="card" hidden>
-        <div class="card-head row">
-          <div>
-            <h2>Preview <span id="preview-count" class="muted"></span></h2>
-            <p class="muted">Nothing has been looked up yet. Check how each row was read, then run it.</p>
-          </div>
-          <div class="row gap">
-            <span id="estimate" class="estimate"></span>
-            <button id="run-btn" class="btn primary" type="button">Find &amp; verify</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="grid compact">
-            <thead><tr><th>#</th><th>Name</th><th>Title</th><th>Company / domain</th><th>LinkedIn</th><th>Email</th><th>Will do</th></tr></thead>
-            <tbody id="preview-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="results" class="card" hidden>
-        <div class="card-head row">
-          <div>
-            <h2>Leads</h2>
-            <div id="summary" class="summary"></div>
-          </div>
-          <div class="row gap">
-            <div id="progress" class="progress" hidden><div class="bar"></div><span></span></div>
-          </div>
-        </div>
-        <div class="toolbar" data-for="list"></div>
-        <div class="table-wrap">
-          <table class="grid leads"><thead></thead><tbody id="results-body"></tbody></table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ───────────── Leads at a company ───────────── -->
-    <section id="tab-company" class="panel" hidden>
-      <form id="company-form" class="card input-card">
-        <div class="card-head">
-          <h2>Find people at a company</h2>
-          <p class="muted">Enter a domain (best) or company name. Narrow by role so you only spend credits on people you'd contact.</p>
-        </div>
-        <div class="form-grid">
-          <label class="field wide">Company or domain
-            <input id="co-query" required placeholder="stripe.com or Stripe">
-          </label>
-          <label class="field">Title / keyword
-            <input id="co-title" placeholder="e.g. VP Sales, marketing">
-          </label>
-          <label class="field">Department
-            <select id="co-department">
-              <option value="">Any</option>
-              <option value="executive">Executive</option><option value="sales">Sales</option>
-              <option value="marketing">Marketing</option><option value="it">IT / Engineering</option>
-              <option value="management">Management</option><option value="finance">Finance</option>
-              <option value="operations">Operations</option><option value="hr">HR</option>
-              <option value="support">Support</option><option value="legal">Legal</option>
-              <option value="communication">Communication</option><option value="design">Design</option>
-            </select>
-          </label>
-          <label class="field">Seniority
-            <select id="co-seniority">
-              <option value="">Any</option>
-              <option value="executive">Executive</option>
-              <option value="senior">Senior</option>
-              <option value="junior">Junior</option>
-              <option value="executive,senior">Executive + Senior</option>
-            </select>
-          </label>
-          <label class="field narrow">Max
-            <input id="co-limit" type="number" min="1" max="100" value="10">
-          </label>
-        </div>
-        <div class="input-actions">
-          <label class="check" title="Runs the verifier on emails Hunter hasn't already confirmed (0.5 credit each)"><input type="checkbox" id="co-verify"> Verify emails</label>
-          <label class="check" title="Company profile: industry, size, location (1 credit)"><input type="checkbox" id="co-enrich"> Company profile</label>
-          <span class="spacer"></span>
-          <span class="estimate muted" id="co-estimate">~1 credit per 10 people</span>
-          <button class="btn primary" type="submit" id="co-btn">Search</button>
-        </div>
-      </form>
-
-      <div id="co-results" class="card" hidden>
-        <div class="card-head row">
-          <div id="co-header"></div>
-        </div>
-        <div id="co-company" class="company-card" hidden></div>
-        <div class="toolbar" data-for="company"></div>
-        <div class="table-wrap">
-          <table class="grid leads"><thead></thead><tbody id="co-body"></tbody></table>
-        </div>
-        <div class="load-more"><button id="co-more" class="btn ghost" type="button" hidden>Load more</button></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast" role="status" hidden></div>
+    </aside>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <div id="drawer-root"></div>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

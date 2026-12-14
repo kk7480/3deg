@@ -23,6 +23,7 @@ export const CREDIT_COST = {
   'companies/find': 1,
   'combined/find': 1,
   account: 0,
+  discover: 0, // free
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -59,13 +60,13 @@ export function createHunterClient({
     await writeFile(file, JSON.stringify({ at: Date.now(), result }));
   }
 
-  async function call(endpoint, params = {}, { cache = true } = {}) {
+  async function call(endpoint, params = {}, { cache = true, method = 'GET', body = null } = {}) {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(params).sort(([a], [b]) => a.localeCompare(b))) {
       if (v !== undefined && v !== null && v !== '') qs.append(k, String(v));
     }
     const query = qs.toString();
-    const key = createHash('sha1').update(`${endpoint}?${query}`).digest('hex');
+    const key = createHash('sha1').update(`${method} ${endpoint}?${query} ${body ? JSON.stringify(body) : ''}`).digest('hex');
 
     if (cache) {
       const hit = await readCache(key);
@@ -78,12 +79,13 @@ export function createHunterClient({
     const url = `${baseUrl}/${endpoint}${query ? `?${query}` : ''}`;
     const headers = { Accept: 'application/json' };
     if (apiKey) headers['X-API-KEY'] = apiKey;
+    if (body) headers['Content-Type'] = 'application/json';
 
     for (let attempt = 0; ; attempt++) {
       stats.calls++;
       let res;
       try {
-        res = await fetchImpl(url, { headers });
+        res = await fetchImpl(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
       } catch (err) {
         if (attempt < maxRetries) {
           await sleep(retryDelayMs * 2 ** attempt);
@@ -101,12 +103,13 @@ export function createHunterClient({
         continue;
       }
 
-      const body = await res.json().catch(() => ({}));
+      const json = await res.json().catch(() => ({}));
 
       if (res.status >= 200 && res.status < 300 && res.status !== 202) {
-        const result = { status: res.status, data: body.data ?? null, meta: body.meta ?? null };
+        const result = { status: res.status, data: json.data ?? null, meta: json.meta ?? null };
         const found = endpoint === 'email-finder' ? Boolean(result.data?.email)
           : endpoint === 'domain-search' ? (result.data?.emails?.length ?? 0) > 0
+          : endpoint === 'discover' ? false
           : Boolean(result.data);
         if (found) stats.credits += CREDIT_COST[endpoint] ?? 0;
         if (cache) await writeCache(key, result);
@@ -120,7 +123,7 @@ export function createHunterClient({
         return result;
       }
 
-      const err = body.errors?.[0];
+      const err = json.errors?.[0];
       throw new HunterError(err?.details || `Hunter returned HTTP ${res.status}`, {
         status: res.status,
         code: err?.id,
@@ -139,5 +142,7 @@ export function createHunterClient({
     personEnrich: (p) => call('people/find', p),
     companyEnrich: (domain) => call('companies/find', { domain }),
     combinedEnrich: (email) => call('combined/find', { email }),
+    // Natural-language company search. Free. body: { query, limit, offset, ...filters }
+    discover: (body) => call('discover', {}, { method: 'POST', body }),
   };
 }

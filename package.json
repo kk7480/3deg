@@ -11,5 +11,5 @@
     "cli": "node bin/3deg.js",
     "test": "node --test test/*.test.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=22" }
 }

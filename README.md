@@ -1,86 +1,101 @@
 # 3 Degrees (3°)
 
-Lead resolution and management, part of **Seismo**.
+The prospecting app in **Seismo**.
 
-Give 3 Degrees a partial list of people (any mix of name, title, company, domain, LinkedIn URL, profile page or email), or just a company. It uses Hunter.io to return **names, titles, companies and verified emails, each with a confidence score**.
+Type who you want to reach in plain English. 3 Degrees returns real people with their name, title, company, email address and a **confidence score that explains where it came from**. Save them to lists and run drip sequences ("first email… follow-up… this is my last email, I won't bother you again"). Opens, clicks, replies and bounces are tracked like in a CRM.
 
 ```
-Jane Doe, VP Sales, Acme              ─┐
-https://linkedin.com/in/john-smith     │   3°  ──►  name · title · company · email · confidence 0–100 · status
-Priya Patel - Head of Marketing at …   │
-jane@initech.com                       │
-Hooli, CTO                            ─┘
+"Senior leadership in technology, infra and ops at Monzo"
+"15 product design agencies in London"
+"Heads of programs at aid and development agencies working with youth in Kenya"
+"Jane Doe, VP Sales at stripe.com"
+"give me 25 more"
 ```
 
 ## Quick start
 
-Node 20+ is required. There are no dependencies to install.
+Node 22+ is required. There are no dependencies to install.
 
 ```bash
-cp .env.example .env          # add HUNTER_API_KEY (or run behind a proxy that injects it)
-npm run dev                   # http://127.0.0.1:3000 with mock Hunter data: spends no credits
+npm run dev        # http://127.0.0.1:3000 with mock Hunter data and simulated sending: spends nothing
 ```
 
 ```bash
-HUNTER_API_KEY=... npm start  # real Hunter.io
+npm start          # real Hunter.io (set HUNTER_API_KEY, see .env.example)
 ```
 
 ```bash
-npm test                      # unit tests: no network, no credits
+npm test           # 29 tests, no network
 ```
 
-## Two ways in
+## How a search works
 
-### 1. Resolve a list
-Paste lines or drop a CSV. Headers are optional and recognized loosely (`Full Name`, `Job Title`, `Organization`, `Website`, `LinkedIn URL`, …). Values are routed by content, so a LinkedIn URL in a "website" column still counts as LinkedIn.
+```
+plain English ──► intent parser (src/intent.js)
+                    who:   seniority · teams · title keywords · how many
+                    which: one company (name/domain)  │  a kind of organisation + place  │  one person
+                                 │                                   │                              │
+                          Domain Search                      Hunter Discover (free)           Email Finder
+                          (filtered)                         → companies → Domain Search
+                                                               at each (filtered)
+                                 └──────────────► people with emails, ranked by relevance ◄──────────┘
+```
 
-**Preview** is free. It shows how each row was read, which lookup will run, and an estimated credit cost. **Find & verify** then streams the results in as each lookup finishes.
+* **One company** ("…at Stripe", "…at shopify.com"): search that company, filtered by seniority and department.
+* **A kind of organisation** ("fintech startups in Berlin", "15 product agencies"): Hunter **Discover** reads the description and location (it's free). Then 3° searches people company by company, taking about 2–3 per company so the list is spread out. "15 agencies" means 15 companies × 2 people.
+* **A person** ("Jane Doe, VP Sales at Acme", a LinkedIn URL): this uses the Email Finder.
+* **More:** click +10/+25/+50, or type "give me 25 more". The search resumes where it stopped, never repeats a person, and serves people already paid for (but not yet shown) before buying new ones.
+* **Broader match:** if no one at a company is listed in the requested team, 3° shows people of the right seniority instead. They're tagged "Broader match" and ranked lower.
+* **Cost:** about 1 credit per company searched (up to 10 people per credit). Discover is free, cached repeats are free, and each search is capped at `MAX_CREDITS_PER_SEARCH`.
 
-| What the row has | What 3° does | ~Credits |
-|---|---|---|
-| email | verify it (enrich for name/title) | 0.5 |
-| full name + company/domain | Hunter **Email Finder**, then a LinkedIn fallback if one was given | 1 |
-| LinkedIn URL only | Email Finder by `linkedin_handle` | 1 |
-| title + company, no name | **Domain Search**, then the best title match (flagged "confirm person") | 1 |
-| not enough to go on | skipped, with what's missing | 0 |
+### Confidence (0–100) and "why"
+Hover over a score to see the reasons. For example: *Found on 15 public sources (e.g. drsc.de, seen 2026-12-01) · Hunter confidence 97 · Mailbox verified on 2026-12-04.*
 
-Add-ons: **Verify** (+0.5; skipped when Hunter verified the email in the last 90 days) and **Enrich** (+~1; fills in name, title, location and company profile).
+* A verified mailbox scores at least 85.
+* A catch-all domain is capped at 75 (deliverability can't be confirmed).
+* `unknown` is scaled ×0.7, and `invalid` scores 0.
+* A mismatch with what you asked for subtracts points.
 
-### 2. Leads at a company
-Enter a domain or company name, and optionally a title keyword, department or seniority. This returns everyone Hunter knows there, with the company's email pattern, catch-all status and an optional company profile. Results load in pages of up to 10 on the Free plan.
+**Verify** re-checks the selected people for 0.5 credit each.
 
-## Confidence score (0–100)
+## The outreach loop
 
-One number for *"is this the right, deliverable email for the right person?"*
+1. **Save** search results to a list. People are deduped by email, so one person is one contact across all lists.
+2. **Start a sequence** for a list or a selection. You can verify unverified emails first, and invalid ones are skipped.
+3. **Sequence editor:** steps with delays, `{{first_name|there}}`-style variables with fallbacks, and a live preview. The default template has four emails: intro, nudge, value and break-up.
+4. **Scheduler:**
+   * sends due steps, respecting a daily limit
+   * staggers first sends
+   * stops for anyone who replies, bounces or unsubscribes
+   * refuses to re-enroll unsubscribed or invalid contacts
+5. **Signals:**
+   * opens come from a tracking pixel (`/t/o/:id.gif`)
+   * clicks come from tracked links (`/t/c/:id`, which only redirects to links that were actually in that email)
+   * unsubscribes come from the footer link (`/u/:id`)
+   * replies are marked from Activity or the contact drawer
 
-* **Email evidence:** Hunter's finder score or domain-search confidence.
-* **Verification:** `valid` raises it to at least 85. `accept_all` (catch-all domain) caps it at 75. `unknown` scales it by ×0.7. `invalid` sets it to 0.
-* **Identity doubts** subtract points:
-  * the title differs from your list: −10 (the person may have changed roles; the note shows both)
-  * the company differs: −15
-  * the person was matched by title only: −10 to −20
+   Each person's **stage** moves through new → contacted → opened → clicked → replied. You can also set it by hand to interested, meeting booked or not interested.
+6. **Activity:** a feed of signals, upcoming sends, and the outbox with each email's signals. Lists show a funnel (saved → contacted → opened → replied) and sequences show open, click and reply rates.
 
-Bands: **high** ≥ 80 · **medium** 50–79 · **low** < 50. Statuses: `verified`, `risky`, `unverified`, `invalid`, `not_found`, `needs_input`, `error`.
+### Sending is simulated today
+`MAILER=outbox` records emails as sent but delivers nothing. This lets the whole loop be tested safely; in the outbox you can simulate an open, click, bounce or reply. Real delivery needs a mailbox transport (Gmail/Microsoft OAuth, SMTP, or the connected email accounts on a Hunter plan) implementing `send()` in `src/mailer.js`. For opens and clicks to register from real inboxes, set `PUBLIC_URL` to a publicly reachable address.
 
-## Saving credits
-
-* Every Hunter response is cached on disk in `.cache/` for 30 days (set with `HUNTER_CACHE_TTL_DAYS`). Re-running a list is free.
-* The finder's own recent verification is reused instead of paying for the verifier again.
-* `HUNTER_MOCK=1` (`npm run dev`) fakes all of Hunter, for UI work and demos.
-* The credit balance is shown in the header (from the free `/account` endpoint).
+## Other pages
+* **Import:** paste or drop a partial list (any mix of name, title, company, domain, LinkedIn or email) to resolve each row and save it to a list (from v0.1).
+* **Settings:** sender name and address (fills `{{sender_name}}`), daily limit, sending status and Hunter credits.
 
 ## CLI
 
 ```bash
-node bin/3deg.js resolve people.csv --dry-run            # show the plan and cost, spend nothing
+node bin/3deg.js resolve people.csv --dry-run
 ```
 
 ```bash
-node bin/3deg.js resolve people.csv --out leads.csv      # add --no-verify / --enrich / --json
+node bin/3deg.js resolve people.csv --out leads.csv
 ```
 
 ```bash
-node bin/3deg.js company stripe.com --title "engineering" --limit 10 --verify
+node bin/3deg.js company stripe.com --title engineering --limit 10
 ```
 
 ```bash
@@ -90,25 +105,20 @@ node bin/3deg.js account
 ## Layout
 
 ```
-src/hunter.js     Hunter v2 client: retries, 429/202 backoff, disk cache, credit tally
-src/normalize.js  messy rows → structured input; per-row plan + cost estimate
-src/resolve.js    the pipeline (finder → verify → enrich → identity checks) + company search
-src/score.js      confidence, bands, title/company matching
-src/mock.js       fake Hunter for development
-src/server.js     HTTP API + static UI (binds 127.0.0.1 by default)
-public/           UI (vanilla JS, no build step)
-bin/3deg.js       CLI
+src/intent.js     plain English → search intent (rule-based; same output shape a model-based parser could produce)
+src/prospect.js   resumable searches: Discover → Domain Search, ranking, "why", paid-but-unshown reserve
+src/crm.js        contacts, lists, sequences, scheduler, templates, tracking signals, stats
+src/mailer.js     mail transport (outbox today)
+src/store.js      JSON-file store (data/3deg.json), atomic writes; swap for SQLite/Postgres later
+src/hunter.js     Hunter v2 client: retries, backoff, disk cache, credit tally (GET + POST /discover)
+src/resolve.js    per-person resolution pipeline (finder → verify → enrich → identity checks)
+src/normalize.js  messy rows → structured inputs        src/score.js  confidence, bands, title matching
+src/server.js     HTTP API + tracking endpoints + static UI (binds 127.0.0.1 by default)
+public/           UI: vanilla JS modules, no build step (js/pages/*: prospect, lists, sequences, activity, importer, settings)
 ```
 
-API endpoints:
-
-* `GET /api/account`
-* `POST /api/preview {text}`
-* `POST /api/resolve {text|records, verify, enrich}`: streams NDJSON
-* `POST /api/company {query, title, department, seniority, limit, offset, verify, enrich}`
-* `POST /api/export {leads}`: returns CSV
-
-## Notes
-
-* If `HTTPS_PROXY` is set, the server and CLI restart themselves with `NODE_USE_ENV_PROXY=1`, because Node's `fetch` ignores proxies otherwise.
-* Hunter's Free plan limits Domain Search to 10 results per call. Use "Load more" to page through.
+## Known limits / next steps
+* **Real sending and reply detection:** connect mailboxes (Gmail/Microsoft) or Hunter's campaign accounts.
+* **Intent parsing is rule-based:** it handles the common shapes and shows its reading as chips. A Claude-based parser would handle anything, and `parseIntent()`'s output is the contract to keep.
+* **Company quality:** Discover ranks companies by how many emails Hunter knows, so large organizations come first. Filters such as headcount and industry, or "exclude this company", would sharpen it.
+* **Single user:** there's no auth yet, and the JSON store is fine for thousands of contacts. Move to a database before multi-user use.

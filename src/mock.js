@@ -35,7 +35,7 @@ function json(status, body) {
 }
 
 export function createMockFetch({ latencyMs = 150 } = {}) {
-  return async function mockFetch(url) {
+  return async function mockFetch(url, init = {}) {
     await new Promise((r) => setTimeout(r, latencyMs));
     const u = new URL(url);
     const endpoint = u.pathname.replace(/^\/v2\//, '');
@@ -108,6 +108,22 @@ export function createMockFetch({ latencyMs = 150 } = {}) {
         };
         const company = { name: orgName(domain), domain, description: `${orgName(domain)} builds things.`, category: { industry: 'Software' }, metrics: { employees: '51-200' }, location: 'San Francisco, CA', foundedYear: 2015 };
         return json(200, { data: endpoint === 'combined/find' ? { person, company } : person });
+      }
+
+      case 'discover': {
+        const body = JSON.parse(init.body || '{}');
+        const words = String(body.query || 'acme').toLowerCase().replace(/[^a-z ]/g, '').split(' ').filter((w) => w.length > 3 && !['agencies', 'companies', 'startups', 'with', 'working'].includes(w));
+        const stems = ['nova', 'blue', 'bright', 'north', 'kite', 'atlas', 'pine', 'orbit', 'tide', 'ember', 'lumen', 'cedar', 'harbor', 'swift', 'river', 'aster', 'quill', 'maple', 'zen', 'polar'];
+        const seed = words[0] || 'acme';
+        const total = 37;
+        const offset = Number(body.offset || 0);
+        const limit = Math.min(Number(body.limit || 100), 100);
+        const data = [];
+        for (let i = offset; i < Math.min(total, offset + limit); i++) {
+          const name = `${stems[i % stems.length]}${seed}${i >= stems.length ? i : ''}`;
+          data.push({ domain: `${name}.com`, organization: name.charAt(0).toUpperCase() + name.slice(1), emails_count: { personal: 40 - i, generic: 3, total: 43 - i } });
+        }
+        return json(200, { data, meta: { results: total, limit, offset, params: { query: body.query }, filters: { keywords: { include: words.slice(0, 2) }, ...(/ in ([A-Z][a-z]+)/.test(body.query) ? { headquarters_location: { include: [{ city: body.query.match(/ in ([A-Z][a-z]+)/)[1] }] } } : {}) } } });
       }
 
       case 'companies/find': {
