@@ -58,6 +58,15 @@ function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | 
 }
 
 const tid = (req: Request) => getTenantAuth(req).tenantId;
+
+// Serverless hosts have no background timer: when someone looks at outreach, send anything already due
+// (at most every 20s per instance). A cron hitting /api/cron/outreach does the same on a schedule.
+let lastTick = 0;
+async function tickIfDue(tenantId: string) {
+  if (Date.now() - lastTick < 20_000) return;
+  lastTick = Date.now();
+  await crm.tick({ tenantId }).catch(() => undefined);
+}
 const param = (req: Request, k: string) => String(req.params[k] ?? "");
 
 // ───────── Account & overview ─────────
@@ -199,7 +208,7 @@ router.post("/3deg/sequences", requireTenant, h(async (req, res) => {
   res.status(201);
   return crm.createSequence(tid(req), body);
 }));
-router.get("/3deg/sequences/:sequenceId", requireTenant, h(async (req) => crm.getSequence(tid(req), param(req, "sequenceId"))));
+router.get("/3deg/sequences/:sequenceId", requireTenant, h(async (req) => { await tickIfDue(tid(req)); return crm.getSequence(tid(req), param(req, "sequenceId")); }));
 router.patch("/3deg/sequences/:sequenceId", requireTenant, h(async (req) => crm.updateSequence(tid(req), param(req, "sequenceId"), parse(UpdateSequenceBody, req.body))));
 router.delete("/3deg/sequences/:sequenceId", requireTenant, h(async (req) => { await crm.deleteSequence(tid(req), param(req, "sequenceId")); }));
 
@@ -217,7 +226,7 @@ router.post("/3deg/enrollments/:enrollmentId/action", requireTenant, h(async (re
 
 // ───────── Activity & signals ─────────
 
-router.get("/3deg/activity", requireTenant, h(async (req) => crm.activity(tid(req))));
+router.get("/3deg/activity", requireTenant, h(async (req) => { await tickIfDue(tid(req)); return crm.activity(tid(req)); }));
 
 router.post("/3deg/messages/:messageId/signal", requireTenant, h(async (req) => {
   const { type } = parse(RecordMessageSignalBody, req.body);

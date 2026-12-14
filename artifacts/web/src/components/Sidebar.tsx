@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { useClerk } from "@clerk/react";
+import { useAuth } from "@/lib/auth";
 import { Briefcase, Users, LayoutDashboard, Target, Radar, ListChecks, Send, Activity } from "lucide-react";
 
 function NavLink({ href, icon, children, match }: { href: string; icon: React.ReactNode; children: React.ReactNode; match?: (path: string) => boolean }) {
@@ -22,7 +22,7 @@ const Section = ({ children, first = false }: { children: React.ReactNode; first
 );
 
 export function Sidebar() {
-  const { signOut } = useClerk();
+  const { logout, workspace } = useAuth();
 
   return (
     <aside className="w-64 border-r border-border bg-card/50 flex flex-col shrink-0">
@@ -49,7 +49,8 @@ export function Sidebar() {
 
       <div className="p-4 border-t border-border">
         <button
-          onClick={() => signOut({ redirectUrl: import.meta.env.BASE_URL || "/" })}
+          onClick={() => logout()}
+          title={`Signed in to ${workspace}`}
           className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-sm hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
         >
           Sign Out

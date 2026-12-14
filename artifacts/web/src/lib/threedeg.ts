@@ -28,6 +28,7 @@ export async function streamSearch(path: string, body: unknown, onEvent: (e: Sea
     body: JSON.stringify(body),
     signal,
   });
+  if (res.status === 401) window.dispatchEvent(new Event("seismo:unauthorized"));
   if (!res.ok || !res.body) {
     const err = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(err.error || `Search failed (${res.status})`);

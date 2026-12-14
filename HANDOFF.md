@@ -29,7 +29,7 @@ This archive contains the full source code: the frontend, the backend API, the d
 - Frontend: React, Vite, Tailwind CSS v4, shadcn/ui, TanStack Query, wouter (routing)
 - Backend: Express 5, pino logging, esbuild bundle
 - Database: PostgreSQL + Drizzle ORM
-- Auth: Clerk (`@clerk/react` on the frontend, `@clerk/express` on the backend)
+- Auth: a shared **access code** (`ACCESS_CODE`) → signed HttpOnly session cookie; everyone with the code works in one workspace
 - API contract: OpenAPI 3 + Orval codegen
 
 ---
@@ -41,7 +41,6 @@ This archive contains the full source code: the frontend, the backend API, the d
 | Node.js | 24.x | `node -v` |
 | pnpm | 10.16 or newer | `corepack enable && corepack prepare pnpm@10 --activate` or `npm i -g pnpm@10` |
 | PostgreSQL | 14+ | Local install, Docker, or a hosted DB (Neon, Supabase, RDS, …) |
-| Clerk account | — | Free at https://clerk.com — you need your own application keys (see step 4) |
 
 ---
 
@@ -56,15 +55,9 @@ Use pnpm only; the root `preinstall` script blocks npm and yarn.
 
 ---
 
-## 4. Set up authentication (Clerk)
+## 4. Access (no accounts)
 
-On Replit, this app used a Replit-managed Clerk instance. Those keys are tied to the Replit environment, so **create your own Clerk application** for local work:
-
-1. Sign up at https://dashboard.clerk.com and create an application.
-2. Turn on the sign-in methods you want (email, Google, and so on).
-3. Copy the **Publishable key** (`pk_test_...`) and **Secret key** (`sk_test_...`) from *API Keys*.
-
-Existing users do not need to be migrated. The backend automatically creates a workspace (tenant) for each user the first time they sign in.
+Seismo is protected by a single **access code**: set `ACCESS_CODE` on the API server and share it with your team. Entering it on the sign-in screen sets a signed, HttpOnly cookie valid for 30 days. Changing `ACCESS_CODE` (or `SESSION_SECRET`) signs everyone out. Locally, leaving `ACCESS_CODE` empty gives open access; in production (`NODE_ENV=production`) the API refuses to run open. Everyone shares one workspace (`WORKSPACE_NAME`); the tenant model is kept, so per-team workspaces or real accounts can be added later.
 
 ---
 
@@ -83,10 +76,11 @@ cp artifacts/web/.env.example        artifacts/web/.env
 |---|---|---|
 | `PORT` | `8080` | Port the API listens on |
 | `DATABASE_URL` | `postgres://user:pass@localhost:5432/seismo` | Postgres connection string |
-| `CLERK_SECRET_KEY` | `sk_test_...` | Verifies signed-in users |
-| `CLERK_PUBLISHABLE_KEY` | `pk_test_...` | Used by the Clerk middleware |
-| `SESSION_SECRET` | any long random string | Reserved for session signing |
-| `NODE_ENV` | `development` | Keep as `development` locally (disables the production-only Clerk proxy) |
+| `ACCESS_CODE` | any phrase | The shared code that unlocks the app |
+| `WORKSPACE_NAME` | `Helios Industries` | Name of the shared workspace |
+| `CRON_SECRET` | any long random string | Protects `/api/cron/outreach` (sequence scheduler on serverless hosts) |
+| `SESSION_SECRET` | any long random string | Signs the session cookie |
+| `NODE_ENV` | `development` | `development` locally (an empty `ACCESS_CODE` means open access) |
 
 **Frontend (`artifacts/web/.env`)**
 
@@ -94,7 +88,6 @@ cp artifacts/web/.env.example        artifacts/web/.env
 |---|---|---|
 | `PORT` | `5173` | Vite dev server port |
 | `BASE_PATH` | `/` | URL prefix the app is served under |
-| `VITE_CLERK_PUBLISHABLE_KEY` | `pk_test_...` | Clerk key for the browser |
 
 The scripts don't load `.env` files automatically. Either export the variables in your shell, or use a loader:
 
@@ -139,7 +132,7 @@ server: {
 
 (Use whatever `PORT` you gave the API server.)
 
-For production, either serve both behind one domain with a reverse proxy (nginx, Caddy, a load balancer) that routes `/api` to the API, or host them separately and call `setBaseUrl("https://your-api-host")` from `@workspace/api-client-react` at frontend startup. If you host them separately, also add the frontend's domain to Clerk's allowed origins.
+For production, either serve both behind one domain with a reverse proxy (nginx, Caddy, a load balancer) that routes `/api` to the API, or host them separately and call `setBaseUrl("https://your-api-host")` from `@workspace/api-client-react` at frontend startup. For Vercel, see `DEPLOY.md` — the repo is set up to deploy as one project (static web app + one function for `/api`).
 
 ---
 
@@ -161,7 +154,7 @@ pnpm --filter @workspace/web run dev
 # → open http://localhost:5173
 ```
 
-Sign up or sign in through Clerk. A tenant is created automatically and you land on the dashboard.
+Enter the access code (or nothing, if `ACCESS_CODE` is unset locally) and you land on the dashboard.
 
 Optional design playground:
 ```bash
@@ -188,7 +181,7 @@ All 14 design screens are included in two forms:
 | 08 | Quarterly Analysis (Richter distribution) | design only |
 | 09 | Seismic Tool Kit | design only |
 | 10 | Brand & Design System (colors, type, components) | design reference |
-| 11 | Login | Sign-in (Clerk) |
+| 11 | Login | Access-code screen |
 | 12–14 | Mobile: Deal Detail, Friction Radar, Sales Owner | design only |
 
 **2. Code:** every screen is a React component in `artifacts/mockup-sandbox/src/components/mockups/seismo/`. The shared pieces (`Seismograph`, `MagnitudeBadge`, `PhaseChip`, and the color tokens in `tokens.css`) live in `_shared/`. To view the screens live in a browser:
@@ -261,10 +254,10 @@ The URL is `/preview/seismo/<FileName without .tsx>`. These screens use sample d
 
 ## 10. Architecture notes
 
-- **Multi-tenancy:** Every data table has a `tenant_id`. The `requireTenant` middleware resolves the signed-in Clerk user to a tenant (creating one on first sign-in). Every query filters by that tenant, and owner joins and owner IDs are also checked against the tenant so no data leaks between tenants.
+- **Multi-tenancy:** Every data table has a `tenant_id`. The `requireTenant` middleware checks the access-code session and resolves the shared workspace tenant (creating it on first use). Every query filters by that tenant, and owner joins and owner IDs are also checked against the tenant so no data leaks between tenants.
 - **Auth helper:** Route handlers read the tenant through `getTenantAuth(req)` (`artifacts/api-server/src/lib/getTenantAuth.ts`).
 - **IDs:** Prefixed string IDs (`deal_…`, `act_…`) generated in `artifacts/api-server/src/lib/ids.ts`.
-- **Clerk proxy:** `clerkProxyMiddleware` runs only when `NODE_ENV=production`. It was built for Replit's hosting. In your own production setup you can remove it and use Clerk's standard domain configuration.
+- **Sessions:** `artifacts/api-server/src/lib/session.ts` (cookie signing, code check); `routes/auth.ts` (`/api/auth/login`, `/me`, `/logout`, with a short lockout after repeated wrong codes).
 - **`workspace` TS condition:** `tsconfig.base.json` uses `customConditions: ["workspace"]` so packages resolve each other's TypeScript source directly. Keep it in place.
 
 ---
@@ -283,7 +276,6 @@ The URL is `/preview/seismo/<FileName without .tsx>`. These screens use sample d
 |---|---|
 | `PORT environment variable is required` | Export `PORT` (and `BASE_PATH` for the web app) before running |
 | `DATABASE_URL must be set` | Export `DATABASE_URL` in the shell running the API or `db push` |
-| `Missing VITE_CLERK_PUBLISHABLE_KEY` | Set it in the web app's environment, then restart Vite |
 | API calls return HTML / 404 | The Vite `/api` proxy from step 7 is missing, or the API isn't running |
-| 401 on every API call | The frontend and backend Clerk keys come from different Clerk applications |
+| 401 on every API call | Not signed in, or `ACCESS_CODE` / `SESSION_SECRET` changed — enter the code again |
 | `ERR_PNPM_...minimumReleaseAge` | A dependency version is under 24 hours old. Wait, or pin an older version |

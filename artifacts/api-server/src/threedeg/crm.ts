@@ -31,7 +31,10 @@ export class HttpError extends Error {
 
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 export const dayMs = () => Number(process.env.SEQUENCE_DAY_MS ?? 86_400_000);
-export const trackingBaseUrl = () => (process.env.PUBLIC_URL ?? "http://localhost:8080").replace(/\/+$/, "");
+export const trackingBaseUrl = () => (
+  process.env.PUBLIC_URL
+  ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:8080")
+).replace(/\/+$/, "");
 
 export const DEFAULT_STEPS: Omit<SequenceStep, "id">[] = [
   {
