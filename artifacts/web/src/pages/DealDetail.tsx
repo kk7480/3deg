@@ -88,6 +88,12 @@ export default function DealDetail() {
        <div className="mono font-bold tracking-tight text-lg text-foreground uppercase">{deal.name}</div>
        <div className="ml-auto flex items-center gap-4">
          <span className="mono text-lilac font-medium text-sm uppercase">CURRENT PHASE: {deal.phase.replace("_", " ")}</span>
+         <Link
+           href={`/deals/${deal.id}/fault-lines`}
+           className="bg-white text-black px-4 py-1.5 text-xs mono font-bold uppercase tracking-widest rounded-sm hover:bg-gray-200"
+         >
+           Fault-Line Map
+         </Link>
        </div>
     </header>
   );

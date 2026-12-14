@@ -114,7 +114,7 @@ export DATABASE_URL=postgres://user:pass@localhost:5432/seismo
 pnpm --filter @workspace/db run push
 ```
 
-This creates the tables `tenants`, `users`, `owners`, `deals`, `shocks`, `action_items`, and `friction_signals`. No seed data is required.
+This creates the tables `tenants`, `users`, `owners`, `deals`, `shocks`, `action_items`, `friction_signals`, and the 3 Degrees tables (`prospect_*`, `outreach_*`, `deal_fault_lines`, `hunter_cache`). No seed data is required.
 
 ---
 
@@ -167,6 +167,75 @@ Optional design playground:
 ```bash
 PORT=5174 BASE_PATH=/ pnpm --filter @workspace/mockup-sandbox run dev
 ```
+
+---
+
+## 8b. Design screens
+
+All 14 design screens are included in two forms:
+
+**1. Images:** `design/screens/` contains a rendered snapshot of every screen. `design/reference/` contains the original Seismo brief (PDF) and the reference images used to design it.
+
+| # | Screen | Live app equivalent |
+|---|---|---|
+| 01 | Tenant Overview (YTD rollup, roster, live shock feed) | Dashboard |
+| 02 | Deal Detail (hero seismograph, action log, tools) | Deal detail |
+| 03 | Friction Radar (Saboteur / Silent Ghost / Bureaucratic Wall) | Friction Radar |
+| 04 | Sales Owner View (book of business) | Owner book |
+| 05 | Mutual Action Plan | design only |
+| 06 | Fault-Line Map (exec org matching) | Deal → Fault-Line Map (live, filled by 3 Degrees) |
+| 07 | Knowledge Graph | design only |
+| 08 | Quarterly Analysis (Richter distribution) | design only |
+| 09 | Seismic Tool Kit | design only |
+| 10 | Brand & Design System (colors, type, components) | design reference |
+| 11 | Login | Sign-in (Clerk) |
+| 12–14 | Mobile: Deal Detail, Friction Radar, Sales Owner | design only |
+
+**2. Code:** every screen is a React component in `artifacts/mockup-sandbox/src/components/mockups/seismo/`. The shared pieces (`Seismograph`, `MagnitudeBadge`, `PhaseChip`, and the color tokens in `tokens.css`) live in `_shared/`. To view the screens live in a browser:
+
+```bash
+PORT=5174 BASE_PATH=/ pnpm --filter @workspace/mockup-sandbox run dev
+# then open e.g. http://localhost:5174/preview/seismo/DealDetail
+#            or  http://localhost:5174/preview/seismo/FrictionRadarMobile
+```
+
+The URL is `/preview/seismo/<FileName without .tsx>`. These screens use sample data and are not connected to the backend. Screens marked "design only" above are the next candidates to build into the live app.
+
+---
+
+## 8c. 3 Degrees — prospecting & outreach
+
+3 Degrees is the part of Seismo that finds the people before there is a deal. Type who you want to reach in plain English; it returns real people with name, title, company, email and a **confidence reading with its evidence**; save them to lists, run drip sequences, and watch signals (opens, clicks, replies, bounces) come back.
+
+| Screen | Route | What it does |
+|---|---|---|
+| Prospect | `/3deg`, `/3deg/search/:id` | Search box → streamed results. "+10/+25/+50" or typing "give me 25 more" resumes the same search, never repeats a person, and serves already-paid-for people first. Verify, save to list, save & start sequence. |
+| Lists | `/3deg/lists`, `/3deg/lists/:id` | Saved people with a saved → contacted → opened → replied funnel; stage filter; contact side panel; start a sequence for a list or a selection; CSV export. |
+| Sequences | `/3deg/sequences`, `/3deg/sequences/:id` | Step editor (delays, `{{first_name\|there}}` variables, live preview), people in the sequence with send-now / pause / stop, open / click / reply rates. Default template: intro, nudge, value, break-up ("this is my last email"). |
+| Signals | `/3deg/signals` | Feed of signals, upcoming sends, outbox. |
+| Settings | `/3deg/settings` | Sender name / address, daily limit, sending + Hunter status. |
+| **Fault-Line Map** | `/deals/:dealId/fault-lines` | Design screen 06, now live. Our executives (owners) matched to their decision-makers; empty seats are **TBD → "Find with 3 Degrees"** (a targeted search at the deal's account, with an Assign button per result). Line strength comes from real outreach signals; "Trigger executive match" starts a sequence for matched people not yet contacted. Linked from the deal page header. |
+
+**How a search works** (`artifacts/api-server/src/threedeg/`)
+- `intent.ts` reads the request: *who* (seniority, teams, title keywords, count) vs *which organisations* (one company by name/domain, a kind of organisation + place, or one person). Rule-based; its output is the contract a model-based parser could fill later.
+- One company → Hunter Domain Search with seniority/department filters. A kind of organisation → **Hunter Discover** (free) finds companies → Domain Search at each (≈2–3 people per company). One person → Email Finder (+ verifier).
+- If nobody at a company is in the requested teams, people of the right seniority are shown, tagged "Broader match" and ranked lower.
+- Searches persist in `prospect_searches` (intent, results, cursor) so "more" works across restarts and instances.
+- Confidence (0–100): Hunter's score + verification (valid ≥ 85, catch-all ≤ 75, unknown ×0.7, invalid 0) − identity doubts (title/company mismatch, title-only match).
+
+**Outreach** (`crm.ts`, `mailer.ts`, `routes/tracking.ts`)
+- Contacts are deduped by email per tenant. Enrolment refuses unsubscribed / bounced / invalid people and anyone already in an active sequence.
+- The scheduler (started in `src/index.ts`) sends due steps, respects the daily limit, staggers first sends, and claims each enrolment atomically so several API instances are safe.
+- Public tracking endpoints (no auth, random 48-char ids): `GET /api/t/o/:id.gif` (open), `GET /api/t/c/:id?u=` (click; only redirects to links that were in that email), `GET|POST /api/u/:id` (unsubscribe — confirmation page, POST does it).
+- **Sending is simulated** (`MAILER=outbox`): emails are recorded, not delivered; the outbox can fake opens/clicks/bounces for testing. A real transport (Gmail/Microsoft OAuth, SMTP, or Hunter's connected mailboxes) implements `send()` in `mailer.ts`.
+
+**Hunter.io credits:** Discover is free; ~1 credit per company searched (up to 10 people); 0.5 per verification. Every Hunter response is cached in `hunter_cache` (`HUNTER_CACHE_TTL_DAYS`), and each search is capped at `MAX_CREDITS_PER_SEARCH`. `HUNTER_MOCK=1` fakes Hunter entirely.
+
+**Environment:** see the 3 Degrees block in `artifacts/api-server/.env.example`. New tables come with `pnpm --filter @workspace/db run push`.
+
+**Tests:** `pnpm --filter @workspace/api-server run test` (parser, scoring, Hunter client, person resolver, templates — no network or database).
+
+`prototype/` holds the original standalone 3 Degrees (plain Node, JSON file store). It is superseded by the code above and kept only as a reference.
 
 ---
 

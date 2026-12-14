@@ -59,6 +59,12 @@
   --color-sidebar-accent-border: var(--sidebar-accent-border);
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
+  /* Seismo brand colours as utilities (text-coral, border-sky/40, bg-butter/10 …) */
+  --color-coral: hsl(var(--coral));
+  --color-butter: hsl(var(--butter));
+  --color-sky: hsl(var(--sky));
+  --color-lilac: hsl(var(--lilac));
+
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);

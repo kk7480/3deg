@@ -318,6 +318,577 @@ export interface FrictionRadar {
   hotDeals: Deal[];
 }
 
+/**
+ * @nullable
+ */
+export type ProspectingAccountCredits = {
+  used: number;
+  available: number;
+  remaining: number;
+} | null;
+
+export interface ProspectingAccount {
+  mock: boolean;
+  /** @nullable */
+  plan?: string | null;
+  /** @nullable */
+  resetDate?: string | null;
+  /** @nullable */
+  credits?: ProspectingAccountCredits;
+}
+
+export interface SearchChip {
+  key: string;
+  label: string;
+  value: string;
+}
+
+export interface LeadVerification {
+  status: string;
+  /** @nullable */
+  score?: number | null;
+  /** @nullable */
+  date?: string | null;
+  fromFinder?: boolean;
+}
+
+export interface LeadSource {
+  domain?: string;
+  uri?: string;
+  /** @nullable */
+  lastSeen?: string | null;
+}
+
+export interface Lead {
+  id?: string;
+  email: string;
+  /** @nullable */
+  firstName?: string | null;
+  /** @nullable */
+  lastName?: string | null;
+  /** @nullable */
+  fullName?: string | null;
+  /** @nullable */
+  title?: string | null;
+  /** @nullable */
+  seniority?: string | null;
+  /** @nullable */
+  department?: string | null;
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  domain?: string | null;
+  /** @nullable */
+  linkedinUrl?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  location?: string | null;
+  /** @nullable */
+  emailScore?: number | null;
+  verification?: LeadVerification | null;
+  acceptAll?: boolean;
+  confidence: number;
+  band: string;
+  status: string;
+  relevance?: number;
+  broaderMatch?: boolean;
+  why: string[];
+  sources?: LeadSource[];
+  /** @nullable */
+  contactId?: string | null;
+  inLists?: string[];
+  /** @nullable */
+  stage?: string | null;
+  /** @nullable */
+  searchId?: string | null;
+}
+
+export interface ProspectSearchSummary {
+  id: string;
+  query: string;
+  chips: SearchChip[];
+  count: number;
+  creditsSpent: number;
+  /** @nullable */
+  dealId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * @nullable
+ */
+export type ProspectSearchDetailHunterFilters = { [key: string]: unknown } | null;
+
+export type ProspectSearchDetail = ProspectSearchSummary & {
+  intentKind: string;
+  /** @nullable */
+  hunterFilters?: ProspectSearchDetailHunterFilters;
+  leads: Lead[];
+  hasMore: boolean;
+};
+
+export type VerifyEmailsInputScores = {[key: string]: number | null};
+
+export interface VerifyEmailsInput {
+  /** @maxItems 200 */
+  emails: string[];
+  scores?: VerifyEmailsInputScores;
+}
+
+export interface VerifyEmailsResultItem {
+  verification?: LeadVerification | null;
+  confidence?: number;
+  band?: string;
+  status?: string;
+  error?: string;
+}
+
+export type VerifyEmailsResultResults = {[key: string]: VerifyEmailsResultItem};
+
+export interface VerifyEmailsResult {
+  results: VerifyEmailsResultResults;
+  creditsSpent: number;
+}
+
+export interface ProspectList {
+  id: string;
+  name: string;
+  description: string;
+  /** @nullable */
+  query?: string | null;
+  /** @nullable */
+  dealId?: string | null;
+  size: number;
+  contacted: number;
+  opened: number;
+  replied: number;
+  verified: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProspectListInput {
+  /** @minLength 1 */
+  name: string;
+  description?: string;
+  dealId?: string;
+}
+
+export interface ProspectListUpdate {
+  /** @minLength 1 */
+  name?: string;
+  description?: string;
+}
+
+export interface NamedRef {
+  id: string;
+  name: string;
+}
+
+export interface ProspectContactBrief {
+  id: string;
+  email: string;
+  /** @nullable */
+  fullName?: string | null;
+  /** @nullable */
+  title?: string | null;
+  /** @nullable */
+  company?: string | null;
+  stage: string;
+}
+
+/**
+ * @nullable
+ */
+export type EnrollmentLastMessage = {
+  subject?: string;
+  /** @nullable */
+  sentAt?: string | null;
+  opens?: number;
+} | null;
+
+export interface Enrollment {
+  id: string;
+  sequenceId: string;
+  /** @nullable */
+  sequenceName?: string | null;
+  contactId: string;
+  /** @nullable */
+  listId?: string | null;
+  currentStep: number;
+  status: string;
+  /** @nullable */
+  nextSendAt?: string | null;
+  enrolledAt: string;
+  /** @nullable */
+  endedAt?: string | null;
+  contact?: ProspectContactBrief | null;
+  /** @nullable */
+  lastMessage?: EnrollmentLastMessage;
+}
+
+export interface ProspectContact {
+  id: string;
+  email: string;
+  /** @nullable */
+  firstName?: string | null;
+  /** @nullable */
+  lastName?: string | null;
+  /** @nullable */
+  fullName?: string | null;
+  /** @nullable */
+  title?: string | null;
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  domain?: string | null;
+  /** @nullable */
+  linkedinUrl?: string | null;
+  /** @nullable */
+  location?: string | null;
+  /** @nullable */
+  seniority?: string | null;
+  /** @nullable */
+  confidence?: number | null;
+  /** @nullable */
+  band?: string | null;
+  /** @nullable */
+  verification?: string | null;
+  why: string[];
+  sources: LeadSource[];
+  stage: string;
+  unsubscribed?: boolean;
+  notes: string;
+  /** @nullable */
+  originQuery?: string | null;
+  /** @nullable */
+  lastActivityAt?: string | null;
+  /** @nullable */
+  addedAt?: string | null;
+  lists: NamedRef[];
+  enrollments: Enrollment[];
+  createdAt: string;
+}
+
+export type ProspectListDetail = ProspectList & {
+  contacts: ProspectContact[];
+};
+
+export interface AddProspectsInput {
+  /** Name for a new list (listId = new) */
+  name?: string;
+  query?: string;
+  searchId?: string;
+  dealId?: string;
+  leads?: Lead[];
+  contactIds?: string[];
+}
+
+export interface AddProspectsResult {
+  added: number;
+  already: number;
+  contactIds: string[];
+  list: ProspectList;
+}
+
+export interface ContactIdsInput {
+  contactIds: string[];
+}
+
+export type ProspectStage = typeof ProspectStage[keyof typeof ProspectStage];
+
+
+export const ProspectStage = {
+  new: 'new',
+  contacted: 'contacted',
+  opened: 'opened',
+  clicked: 'clicked',
+  replied: 'replied',
+  interested: 'interested',
+  meeting: 'meeting',
+  not_interested: 'not_interested',
+  bounced: 'bounced',
+  unsubscribed: 'unsubscribed',
+} as const;
+
+export interface ProspectContactUpdate {
+  stage?: ProspectStage;
+  notes?: string;
+  firstName?: string;
+  lastName?: string;
+  title?: string;
+  company?: string;
+}
+
+/**
+ * @nullable
+ */
+export type OutreachEventMeta = { [key: string]: unknown } | null;
+
+export interface OutreachEvent {
+  id: string;
+  type: string;
+  /** @nullable */
+  contactId?: string | null;
+  /** @nullable */
+  sequenceId?: string | null;
+  /** @nullable */
+  messageId?: string | null;
+  /** @nullable */
+  meta?: OutreachEventMeta;
+  at: string;
+  contact?: ProspectContactBrief | null;
+  /** @nullable */
+  sequenceName?: string | null;
+}
+
+export interface OutreachMessage {
+  id: string;
+  sequenceId: string;
+  contactId: string;
+  stepIndex: number;
+  to: string;
+  subject: string;
+  text: string;
+  status: string;
+  /** @nullable */
+  error?: string | null;
+  simulated: boolean;
+  opens: number;
+  clicks: number;
+  /** @nullable */
+  sentAt?: string | null;
+  /** @nullable */
+  openedAt?: string | null;
+  /** @nullable */
+  clickedAt?: string | null;
+  /** @nullable */
+  repliedAt?: string | null;
+  /** @nullable */
+  bouncedAt?: string | null;
+  contact?: ProspectContactBrief | null;
+  /** @nullable */
+  sequenceName?: string | null;
+}
+
+export type ProspectContactDetail = ProspectContact & {
+  events: OutreachEvent[];
+  messages: OutreachMessage[];
+};
+
+export interface SequenceStep {
+  id?: string;
+  /**
+     * @minimum 0
+     * @maximum 365
+     */
+  delayDays: number;
+  subject: string;
+  body: string;
+}
+
+export interface SequenceStats {
+  enrolled: number;
+  active: number;
+  finished: number;
+  sent: number;
+  contacted: number;
+  opened: number;
+  clicked: number;
+  replied: number;
+  bounced: number;
+  unsubscribed: number;
+  openRate: number;
+  clickRate: number;
+  replyRate: number;
+}
+
+export type SequenceStatus = typeof SequenceStatus[keyof typeof SequenceStatus];
+
+
+export const SequenceStatus = {
+  active: 'active',
+  paused: 'paused',
+} as const;
+
+export interface Sequence {
+  id: string;
+  name: string;
+  status: SequenceStatus;
+  steps: SequenceStep[];
+  stats: SequenceStats;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SequenceInput {
+  /** @minLength 1 */
+  name: string;
+  steps?: SequenceStep[];
+}
+
+export interface SequenceUpdate {
+  /** @minLength 1 */
+  name?: string;
+  status?: SequenceStatus;
+  /** @minItems 1 */
+  steps?: SequenceStep[];
+}
+
+export type SequenceDetail = Sequence & {
+  enrollments: Enrollment[];
+};
+
+export interface EnrollInput {
+  contactIds?: string[];
+  listId?: string;
+}
+
+export type EnrollResultSkippedItem = {
+  name: string;
+  reason: string;
+};
+
+export interface EnrollResult {
+  enrolled: number;
+  skipped: EnrollResultSkippedItem[];
+}
+
+export type EnrollmentActionInputAction = typeof EnrollmentActionInputAction[keyof typeof EnrollmentActionInputAction];
+
+
+export const EnrollmentActionInputAction = {
+  pause: 'pause',
+  resume: 'resume',
+  stop: 'stop',
+  send_now: 'send_now',
+} as const;
+
+export interface EnrollmentActionInput {
+  action: EnrollmentActionInputAction;
+}
+
+export interface UpcomingSend {
+  enrollmentId: string;
+  at: string;
+  step: number;
+  steps: number;
+  sequenceId?: string;
+  /** @nullable */
+  sequenceName?: string | null;
+  subject: string;
+  contact?: ProspectContactBrief | null;
+}
+
+export interface OutreachActivity {
+  events: OutreachEvent[];
+  upcoming: UpcomingSend[];
+  sent: OutreachMessage[];
+}
+
+export interface OutreachOverview {
+  contacts: number;
+  lists: number;
+  sequences: number;
+  activeEnrollments: number;
+  sent: number;
+  contacted: number;
+  opened: number;
+  replied: number;
+  openRate: number;
+  replyRate: number;
+}
+
+export type MessageSignalInputType = typeof MessageSignalInputType[keyof typeof MessageSignalInputType];
+
+
+export const MessageSignalInputType = {
+  opened: 'opened',
+  clicked: 'clicked',
+  replied: 'replied',
+  bounced: 'bounced',
+  unsubscribed: 'unsubscribed',
+} as const;
+
+export interface MessageSignalInput {
+  type: MessageSignalInputType;
+}
+
+export interface OutreachSettings {
+  fromName: string;
+  fromEmail: string;
+  company: string;
+  dailyLimit: number;
+  mailer: string;
+  simulatedSending: boolean;
+  trackingBaseUrl: string;
+}
+
+export interface OutreachSettingsInput {
+  fromName?: string;
+  fromEmail?: string;
+  company?: string;
+  /**
+     * @minimum 1
+     * @maximum 2000
+     */
+  dailyLimit?: number;
+}
+
+export type FaultLineKind = typeof FaultLineKind[keyof typeof FaultLineKind];
+
+
+export const FaultLineKind = {
+  executive: 'executive',
+  financial: 'financial',
+  technical: 'technical',
+  champion: 'champion',
+} as const;
+
+export type FaultLineStrength = typeof FaultLineStrength[keyof typeof FaultLineStrength];
+
+
+export const FaultLineStrength = {
+  unmatched: 'unmatched',
+  locked: 'locked',
+  active: 'active',
+  strong: 'strong',
+} as const;
+
+export interface FaultLine {
+  line: FaultLineKind;
+  ourLabel: string;
+  theirLabel: string;
+  ourOwner?: Owner | null;
+  theirContact?: ProspectContact | null;
+  strength: FaultLineStrength;
+  /** 3 Degrees query that finds this person at the account */
+  searchQuery: string;
+}
+
+export interface FaultLineMap {
+  dealId: string;
+  dealName: string;
+  account: string;
+  /**
+     * Weakest line — where the deal is most likely to stall
+     * @nullable
+     */
+  epicenter: string | null;
+  lines: FaultLine[];
+}
+
+export interface FaultLineUpdate {
+  line: FaultLineKind;
+  /** @nullable */
+  ourOwnerId?: string | null;
+  /** @nullable */
+  theirContactId?: string | null;
+  lead?: Lead;
+}
+
 export type ListDealsParams = {
 phase?: DealPhase;
 ownerId?: string;
@@ -330,5 +901,9 @@ export type ListRecentShocksParams = {
  * @maximum 100
  */
 limit?: number;
+};
+
+export type ListProspectListsParams = {
+dealId?: string;
 };
 

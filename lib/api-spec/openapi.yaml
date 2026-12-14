@@ -14,6 +14,7 @@ tags:
   - name: actions
   - name: friction
   - name: owners
+  - name: threeDegrees
 paths:
   /healthz:
     get:
@@ -315,6 +316,264 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/OwnerBook" }
+
+  # ─────────────────────────── 3 Degrees: prospecting & outreach ───────────────────────────
+  # Streaming endpoints (NDJSON, not generated): POST /3deg/search, POST /3deg/searches/{searchId}/more
+  /3deg/account:
+    get:
+      operationId: getProspectingAccount
+      tags: [threeDegrees]
+      summary: Hunter.io plan and remaining credits
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProspectingAccount" } } } }
+
+  /3deg/overview:
+    get:
+      operationId: getOutreachOverview
+      tags: [threeDegrees]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/OutreachOverview" } } } }
+
+  /3deg/searches:
+    get:
+      operationId: listProspectSearches
+      tags: [threeDegrees]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ProspectSearchSummary" } } } } }
+
+  /3deg/searches/{searchId}:
+    get:
+      operationId: getProspectSearch
+      tags: [threeDegrees]
+      parameters:
+        - { name: searchId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProspectSearchDetail" } } } }
+
+  /3deg/verify:
+    post:
+      operationId: verifyProspectEmails
+      tags: [threeDegrees]
+      summary: Verify mailboxes (0.5 Hunter credit each unless cached)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/VerifyEmailsInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/VerifyEmailsResult" } } } }
+
+  /3deg/lists:
+    get:
+      operationId: listProspectLists
+      tags: [threeDegrees]
+      parameters:
+        - { name: dealId, in: query, required: false, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ProspectList" } } } } }
+    post:
+      operationId: createProspectList
+      tags: [threeDegrees]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ProspectListInput" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/ProspectList" } } } }
+
+  /3deg/lists/{listId}:
+    get:
+      operationId: getProspectList
+      tags: [threeDegrees]
+      parameters:
+        - { name: listId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProspectListDetail" } } } }
+    patch:
+      operationId: updateProspectList
+      tags: [threeDegrees]
+      parameters:
+        - { name: listId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ProspectListUpdate" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProspectList" } } } }
+    delete:
+      operationId: deleteProspectList
+      tags: [threeDegrees]
+      parameters:
+        - { name: listId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Deleted }
+
+  /3deg/lists/{listId}/contacts:
+    post:
+      operationId: addProspectsToList
+      tags: [threeDegrees]
+      summary: Save search results (leads) or existing contacts to a list. listId "new" creates the list.
+      parameters:
+        - { name: listId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AddProspectsInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AddProspectsResult" } } } }
+
+  /3deg/lists/{listId}/remove:
+    post:
+      operationId: removeProspectsFromList
+      tags: [threeDegrees]
+      parameters:
+        - { name: listId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ContactIdsInput" } } }
+      responses:
+        "204": { description: Removed }
+
+  /3deg/contacts/{contactId}:
+    get:
+      operationId: getProspectContact
+      tags: [threeDegrees]
+      parameters:
+        - { name: contactId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProspectContactDetail" } } } }
+    patch:
+      operationId: updateProspectContact
+      tags: [threeDegrees]
+      parameters:
+        - { name: contactId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ProspectContactUpdate" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProspectContactDetail" } } } }
+
+  /3deg/sequence-template:
+    get:
+      operationId: getSequenceTemplate
+      tags: [threeDegrees]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SequenceStep" } } } } }
+
+  /3deg/sequences:
+    get:
+      operationId: listSequences
+      tags: [threeDegrees]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Sequence" } } } } }
+    post:
+      operationId: createSequence
+      tags: [threeDegrees]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SequenceInput" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Sequence" } } } }
+
+  /3deg/sequences/{sequenceId}:
+    get:
+      operationId: getSequence
+      tags: [threeDegrees]
+      parameters:
+        - { name: sequenceId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SequenceDetail" } } } }
+    patch:
+      operationId: updateSequence
+      tags: [threeDegrees]
+      parameters:
+        - { name: sequenceId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SequenceUpdate" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SequenceDetail" } } } }
+    delete:
+      operationId: deleteSequence
+      tags: [threeDegrees]
+      parameters:
+        - { name: sequenceId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Deleted }
+
+  /3deg/sequences/{sequenceId}/enroll:
+    post:
+      operationId: enrollInSequence
+      tags: [threeDegrees]
+      parameters:
+        - { name: sequenceId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/EnrollInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/EnrollResult" } } } }
+
+  /3deg/enrollments/{enrollmentId}/action:
+    post:
+      operationId: actOnEnrollment
+      tags: [threeDegrees]
+      parameters:
+        - { name: enrollmentId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/EnrollmentActionInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Enrollment" } } } }
+
+  /3deg/activity:
+    get:
+      operationId: getOutreachActivity
+      tags: [threeDegrees]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/OutreachActivity" } } } }
+
+  /3deg/messages/{messageId}/signal:
+    post:
+      operationId: recordMessageSignal
+      tags: [threeDegrees]
+      summary: Mark a reply (or, with simulated sending, fake an open/click/bounce)
+      parameters:
+        - { name: messageId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MessageSignalInput" } } }
+      responses:
+        "204": { description: Recorded }
+
+  /3deg/settings:
+    get:
+      operationId: getOutreachSettings
+      tags: [threeDegrees]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/OutreachSettings" } } } }
+    patch:
+      operationId: updateOutreachSettings
+      tags: [threeDegrees]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/OutreachSettingsInput" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/OutreachSettings" } } } }
+
+  /deals/{dealId}/fault-lines:
+    get:
+      operationId: getDealFaultLines
+      tags: [threeDegrees]
+      summary: Fault-Line Map — our executives matched to the prospect's
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/FaultLineMap" } } } }
+    put:
+      operationId: setDealFaultLine
+      tags: [threeDegrees]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/FaultLineUpdate" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/FaultLineMap" } } } }
 
 components:
   schemas:
@@ -618,3 +877,529 @@ components:
         hotDeals:
           type: array
           items: { $ref: "#/components/schemas/Deal" }
+
+    # ─────────────────────────── 3 Degrees ───────────────────────────
+    ProspectingAccount:
+      type: object
+      required: [mock]
+      properties:
+        mock: { type: boolean }
+        plan: { type: ["string", "null"] }
+        resetDate: { type: ["string", "null"] }
+        credits:
+          type: ["object", "null"]
+          required: [used, available, remaining]
+          properties:
+            used: { type: number }
+            available: { type: number }
+            remaining: { type: number }
+
+    SearchChip:
+      type: object
+      required: [key, label, value]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        value: { type: string }
+
+    LeadVerification:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+        score: { type: ["number", "null"] }
+        date: { type: ["string", "null"] }
+        fromFinder: { type: boolean }
+
+    LeadSource:
+      type: object
+      properties:
+        domain: { type: string }
+        uri: { type: string }
+        lastSeen: { type: ["string", "null"] }
+
+    Lead:
+      type: object
+      required: [email, confidence, band, status, why]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        firstName: { type: ["string", "null"] }
+        lastName: { type: ["string", "null"] }
+        fullName: { type: ["string", "null"] }
+        title: { type: ["string", "null"] }
+        seniority: { type: ["string", "null"] }
+        department: { type: ["string", "null"] }
+        company: { type: ["string", "null"] }
+        domain: { type: ["string", "null"] }
+        linkedinUrl: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        location: { type: ["string", "null"] }
+        emailScore: { type: ["number", "null"] }
+        verification:
+          oneOf:
+            - $ref: "#/components/schemas/LeadVerification"
+            - type: "null"
+        acceptAll: { type: boolean }
+        confidence: { type: integer }
+        band: { type: string }
+        status: { type: string }
+        relevance: { type: number }
+        broaderMatch: { type: boolean }
+        why: { type: array, items: { type: string } }
+        sources: { type: array, items: { $ref: "#/components/schemas/LeadSource" } }
+        contactId: { type: ["string", "null"] }
+        inLists: { type: array, items: { type: string } }
+        stage: { type: ["string", "null"] }
+        searchId: { type: ["string", "null"] }
+
+    ProspectSearchSummary:
+      type: object
+      required: [id, query, chips, count, creditsSpent, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        query: { type: string }
+        chips: { type: array, items: { $ref: "#/components/schemas/SearchChip" } }
+        count: { type: integer }
+        creditsSpent: { type: number }
+        dealId: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ProspectSearchDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProspectSearchSummary"
+        - type: object
+          required: [intentKind, leads, hasMore]
+          properties:
+            intentKind: { type: string }
+            hunterFilters: { type: ["object", "null"], additionalProperties: true }
+            leads: { type: array, items: { $ref: "#/components/schemas/Lead" } }
+            hasMore: { type: boolean }
+
+    VerifyEmailsInput:
+      type: object
+      required: [emails]
+      properties:
+        emails: { type: array, items: { type: string }, maxItems: 200 }
+        scores: { type: object, additionalProperties: { type: ["number", "null"] } }
+
+    VerifyEmailsResultItem:
+      type: object
+      properties:
+        verification:
+          oneOf:
+            - $ref: "#/components/schemas/LeadVerification"
+            - type: "null"
+        confidence: { type: integer }
+        band: { type: string }
+        status: { type: string }
+        error: { type: string }
+
+    VerifyEmailsResult:
+      type: object
+      required: [results, creditsSpent]
+      properties:
+        results: { type: object, additionalProperties: { $ref: "#/components/schemas/VerifyEmailsResultItem" } }
+        creditsSpent: { type: number }
+
+    ProspectList:
+      type: object
+      required: [id, name, description, size, contacted, opened, replied, verified, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        query: { type: ["string", "null"] }
+        dealId: { type: ["string", "null"] }
+        size: { type: integer }
+        contacted: { type: integer }
+        opened: { type: integer }
+        replied: { type: integer }
+        verified: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ProspectListInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+        dealId: { type: string }
+
+    ProspectListUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+
+    NamedRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+
+    ProspectContactBrief:
+      type: object
+      required: [id, email, stage]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        fullName: { type: ["string", "null"] }
+        title: { type: ["string", "null"] }
+        company: { type: ["string", "null"] }
+        stage: { type: string }
+
+    ProspectContact:
+      type: object
+      required: [id, email, stage, why, sources, notes, lists, enrollments, createdAt]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        firstName: { type: ["string", "null"] }
+        lastName: { type: ["string", "null"] }
+        fullName: { type: ["string", "null"] }
+        title: { type: ["string", "null"] }
+        company: { type: ["string", "null"] }
+        domain: { type: ["string", "null"] }
+        linkedinUrl: { type: ["string", "null"] }
+        location: { type: ["string", "null"] }
+        seniority: { type: ["string", "null"] }
+        confidence: { type: ["integer", "null"] }
+        band: { type: ["string", "null"] }
+        verification: { type: ["string", "null"] }
+        why: { type: array, items: { type: string } }
+        sources: { type: array, items: { $ref: "#/components/schemas/LeadSource" } }
+        stage: { type: string }
+        unsubscribed: { type: boolean }
+        notes: { type: string }
+        originQuery: { type: ["string", "null"] }
+        lastActivityAt: { type: ["string", "null"], format: date-time }
+        addedAt: { type: ["string", "null"], format: date-time }
+        lists: { type: array, items: { $ref: "#/components/schemas/NamedRef" } }
+        enrollments: { type: array, items: { $ref: "#/components/schemas/Enrollment" } }
+        createdAt: { type: string, format: date-time }
+
+    ProspectListDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProspectList"
+        - type: object
+          required: [contacts]
+          properties:
+            contacts: { type: array, items: { $ref: "#/components/schemas/ProspectContact" } }
+
+    AddProspectsInput:
+      type: object
+      properties:
+        name: { type: string, description: "Name for a new list (listId = new)" }
+        query: { type: string }
+        searchId: { type: string }
+        dealId: { type: string }
+        leads: { type: array, items: { $ref: "#/components/schemas/Lead" } }
+        contactIds: { type: array, items: { type: string } }
+
+    AddProspectsResult:
+      type: object
+      required: [added, already, list, contactIds]
+      properties:
+        added: { type: integer }
+        already: { type: integer }
+        contactIds: { type: array, items: { type: string } }
+        list: { $ref: "#/components/schemas/ProspectList" }
+
+    ContactIdsInput:
+      type: object
+      required: [contactIds]
+      properties:
+        contactIds: { type: array, items: { type: string } }
+
+    ProspectStage:
+      type: string
+      enum: [new, contacted, opened, clicked, replied, interested, meeting, not_interested, bounced, unsubscribed]
+
+    ProspectContactUpdate:
+      type: object
+      properties:
+        stage: { $ref: "#/components/schemas/ProspectStage" }
+        notes: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        title: { type: string }
+        company: { type: string }
+
+    OutreachEvent:
+      type: object
+      required: [id, type, at]
+      properties:
+        id: { type: string }
+        type: { type: string }
+        contactId: { type: ["string", "null"] }
+        sequenceId: { type: ["string", "null"] }
+        messageId: { type: ["string", "null"] }
+        meta: { type: ["object", "null"], additionalProperties: true }
+        at: { type: string, format: date-time }
+        contact:
+          oneOf:
+            - $ref: "#/components/schemas/ProspectContactBrief"
+            - type: "null"
+        sequenceName: { type: ["string", "null"] }
+
+    OutreachMessage:
+      type: object
+      required: [id, sequenceId, contactId, stepIndex, to, subject, text, status, opens, clicks, simulated]
+      properties:
+        id: { type: string }
+        sequenceId: { type: string }
+        contactId: { type: string }
+        stepIndex: { type: integer }
+        to: { type: string }
+        subject: { type: string }
+        text: { type: string }
+        status: { type: string }
+        error: { type: ["string", "null"] }
+        simulated: { type: boolean }
+        opens: { type: integer }
+        clicks: { type: integer }
+        sentAt: { type: ["string", "null"], format: date-time }
+        openedAt: { type: ["string", "null"], format: date-time }
+        clickedAt: { type: ["string", "null"], format: date-time }
+        repliedAt: { type: ["string", "null"], format: date-time }
+        bouncedAt: { type: ["string", "null"], format: date-time }
+        contact:
+          oneOf:
+            - $ref: "#/components/schemas/ProspectContactBrief"
+            - type: "null"
+        sequenceName: { type: ["string", "null"] }
+
+    ProspectContactDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProspectContact"
+        - type: object
+          required: [events, messages]
+          properties:
+            events: { type: array, items: { $ref: "#/components/schemas/OutreachEvent" } }
+            messages: { type: array, items: { $ref: "#/components/schemas/OutreachMessage" } }
+
+    SequenceStep:
+      type: object
+      required: [delayDays, subject, body]
+      properties:
+        id: { type: string }
+        delayDays: { type: integer, minimum: 0, maximum: 365 }
+        subject: { type: string }
+        body: { type: string }
+
+    SequenceStats:
+      type: object
+      required: [enrolled, active, finished, sent, contacted, opened, clicked, replied, bounced, unsubscribed, openRate, clickRate, replyRate]
+      properties:
+        enrolled: { type: integer }
+        active: { type: integer }
+        finished: { type: integer }
+        sent: { type: integer }
+        contacted: { type: integer }
+        opened: { type: integer }
+        clicked: { type: integer }
+        replied: { type: integer }
+        bounced: { type: integer }
+        unsubscribed: { type: integer }
+        openRate: { type: integer }
+        clickRate: { type: integer }
+        replyRate: { type: integer }
+
+    SequenceStatus:
+      type: string
+      enum: [active, paused]
+
+    Sequence:
+      type: object
+      required: [id, name, status, steps, stats, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        status: { $ref: "#/components/schemas/SequenceStatus" }
+        steps: { type: array, items: { $ref: "#/components/schemas/SequenceStep" } }
+        stats: { $ref: "#/components/schemas/SequenceStats" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    SequenceInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        steps: { type: array, items: { $ref: "#/components/schemas/SequenceStep" } }
+
+    SequenceUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        status: { $ref: "#/components/schemas/SequenceStatus" }
+        steps: { type: array, items: { $ref: "#/components/schemas/SequenceStep" }, minItems: 1 }
+
+    Enrollment:
+      type: object
+      required: [id, sequenceId, contactId, currentStep, status, enrolledAt]
+      properties:
+        id: { type: string }
+        sequenceId: { type: string }
+        sequenceName: { type: ["string", "null"] }
+        contactId: { type: string }
+        listId: { type: ["string", "null"] }
+        currentStep: { type: integer }
+        status: { type: string }
+        nextSendAt: { type: ["string", "null"], format: date-time }
+        enrolledAt: { type: string, format: date-time }
+        endedAt: { type: ["string", "null"], format: date-time }
+        contact:
+          oneOf:
+            - $ref: "#/components/schemas/ProspectContactBrief"
+            - type: "null"
+        lastMessage:
+          type: ["object", "null"]
+          properties:
+            subject: { type: string }
+            sentAt: { type: ["string", "null"], format: date-time }
+            opens: { type: integer }
+
+    SequenceDetail:
+      allOf:
+        - $ref: "#/components/schemas/Sequence"
+        - type: object
+          required: [enrollments]
+          properties:
+            enrollments: { type: array, items: { $ref: "#/components/schemas/Enrollment" } }
+
+    EnrollInput:
+      type: object
+      properties:
+        contactIds: { type: array, items: { type: string } }
+        listId: { type: string }
+
+    EnrollResult:
+      type: object
+      required: [enrolled, skipped]
+      properties:
+        enrolled: { type: integer }
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [name, reason]
+            properties:
+              name: { type: string }
+              reason: { type: string }
+
+    EnrollmentActionInput:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [pause, resume, stop, send_now] }
+
+    UpcomingSend:
+      type: object
+      required: [enrollmentId, at, step, steps, subject]
+      properties:
+        enrollmentId: { type: string }
+        at: { type: string, format: date-time }
+        step: { type: integer }
+        steps: { type: integer }
+        sequenceId: { type: string }
+        sequenceName: { type: ["string", "null"] }
+        subject: { type: string }
+        contact:
+          oneOf:
+            - $ref: "#/components/schemas/ProspectContactBrief"
+            - type: "null"
+
+    OutreachActivity:
+      type: object
+      required: [events, upcoming, sent]
+      properties:
+        events: { type: array, items: { $ref: "#/components/schemas/OutreachEvent" } }
+        upcoming: { type: array, items: { $ref: "#/components/schemas/UpcomingSend" } }
+        sent: { type: array, items: { $ref: "#/components/schemas/OutreachMessage" } }
+
+    OutreachOverview:
+      type: object
+      required: [contacts, lists, sequences, activeEnrollments, sent, contacted, opened, replied, openRate, replyRate]
+      properties:
+        contacts: { type: integer }
+        lists: { type: integer }
+        sequences: { type: integer }
+        activeEnrollments: { type: integer }
+        sent: { type: integer }
+        contacted: { type: integer }
+        opened: { type: integer }
+        replied: { type: integer }
+        openRate: { type: integer }
+        replyRate: { type: integer }
+
+    MessageSignalInput:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string, enum: [opened, clicked, replied, bounced, unsubscribed] }
+
+    OutreachSettings:
+      type: object
+      required: [fromName, fromEmail, company, dailyLimit, mailer, simulatedSending, trackingBaseUrl]
+      properties:
+        fromName: { type: string }
+        fromEmail: { type: string }
+        company: { type: string }
+        dailyLimit: { type: integer }
+        mailer: { type: string }
+        simulatedSending: { type: boolean }
+        trackingBaseUrl: { type: string }
+
+    OutreachSettingsInput:
+      type: object
+      properties:
+        fromName: { type: string }
+        fromEmail: { type: string }
+        company: { type: string }
+        dailyLimit: { type: integer, minimum: 1, maximum: 2000 }
+
+    FaultLineKind:
+      type: string
+      enum: [executive, financial, technical, champion]
+
+    FaultLine:
+      type: object
+      required: [line, ourLabel, theirLabel, strength, searchQuery]
+      properties:
+        line: { $ref: "#/components/schemas/FaultLineKind" }
+        ourLabel: { type: string }
+        theirLabel: { type: string }
+        ourOwner:
+          oneOf:
+            - $ref: "#/components/schemas/Owner"
+            - type: "null"
+        theirContact:
+          oneOf:
+            - $ref: "#/components/schemas/ProspectContact"
+            - type: "null"
+        strength: { type: string, enum: [unmatched, locked, active, strong] }
+        searchQuery: { type: string, description: "3 Degrees query that finds this person at the account" }
+
+    FaultLineMap:
+      type: object
+      required: [dealId, dealName, account, lines, epicenter]
+      properties:
+        dealId: { type: string }
+        dealName: { type: string }
+        account: { type: string }
+        epicenter: { type: ["string", "null"], description: "Weakest line — where the deal is most likely to stall" }
+        lines: { type: array, items: { $ref: "#/components/schemas/FaultLine" } }
+
+    FaultLineUpdate:
+      type: object
+      required: [line]
+      properties:
+        line: { $ref: "#/components/schemas/FaultLineKind" }
+        ourOwnerId: { type: ["string", "null"] }
+        theirContactId: { type: ["string", "null"] }
+        lead: { $ref: "#/components/schemas/Lead" }

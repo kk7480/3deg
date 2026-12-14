@@ -1,3 +1,5 @@
+> **Superseded.** 3 Degrees now lives inside Seismo (see `HANDOFF.md` §8c and `artifacts/api-server/src/threedeg/`). This standalone prototype is kept for reference only.
+
 # 3 Degrees (3°)
 
 The prospecting app in **Seismo**.

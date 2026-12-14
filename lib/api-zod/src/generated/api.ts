@@ -542,3 +542,1199 @@ export const GetOwnerBookResponse = zod.object({
 })
 
 
+/**
+ * @summary Hunter.io plan and remaining credits
+ */
+export const GetProspectingAccountResponse = zod.object({
+  "mock": zod.boolean(),
+  "plan": zod.string().nullish(),
+  "resetDate": zod.string().nullish(),
+  "credits": zod.object({
+  "used": zod.number(),
+  "available": zod.number(),
+  "remaining": zod.number()
+}).nullish()
+})
+
+
+export const GetOutreachOverviewResponse = zod.object({
+  "contacts": zod.number(),
+  "lists": zod.number(),
+  "sequences": zod.number(),
+  "activeEnrollments": zod.number(),
+  "sent": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "replied": zod.number(),
+  "openRate": zod.number(),
+  "replyRate": zod.number()
+})
+
+
+export const ListProspectSearchesResponseItem = zod.object({
+  "id": zod.string(),
+  "query": zod.string(),
+  "chips": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "value": zod.string()
+})),
+  "count": zod.number(),
+  "creditsSpent": zod.number(),
+  "dealId": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListProspectSearchesResponse = zod.array(ListProspectSearchesResponseItem)
+
+
+export const GetProspectSearchParams = zod.object({
+  "searchId": zod.coerce.string()
+})
+
+export const GetProspectSearchResponse = zod.object({
+  "id": zod.string(),
+  "query": zod.string(),
+  "chips": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "value": zod.string()
+})),
+  "count": zod.number(),
+  "creditsSpent": zod.number(),
+  "dealId": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "intentKind": zod.string(),
+  "hunterFilters": zod.record(zod.string(), zod.unknown()).nullish(),
+  "leads": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "department": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "emailScore": zod.number().nullish(),
+  "verification": zod.union([zod.object({
+  "status": zod.string(),
+  "score": zod.number().nullish(),
+  "date": zod.string().nullish(),
+  "fromFinder": zod.boolean().optional()
+}),zod.null()]).optional(),
+  "acceptAll": zod.boolean().optional(),
+  "confidence": zod.number(),
+  "band": zod.string(),
+  "status": zod.string(),
+  "relevance": zod.number().optional(),
+  "broaderMatch": zod.boolean().optional(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})).optional(),
+  "contactId": zod.string().nullish(),
+  "inLists": zod.array(zod.string()).optional(),
+  "stage": zod.string().nullish(),
+  "searchId": zod.string().nullish()
+})),
+  "hasMore": zod.boolean()
+}))
+
+
+/**
+ * @summary Verify mailboxes (0.5 Hunter credit each unless cached)
+ */
+export const verifyProspectEmailsBodyEmailsMax = 200;
+
+
+
+export const VerifyProspectEmailsBody = zod.object({
+  "emails": zod.array(zod.string()).max(verifyProspectEmailsBodyEmailsMax),
+  "scores": zod.record(zod.string(), zod.number().nullable()).optional()
+})
+
+export const VerifyProspectEmailsResponse = zod.object({
+  "results": zod.record(zod.string(), zod.object({
+  "verification": zod.union([zod.object({
+  "status": zod.string(),
+  "score": zod.number().nullish(),
+  "date": zod.string().nullish(),
+  "fromFinder": zod.boolean().optional()
+}),zod.null()]).optional(),
+  "confidence": zod.number().optional(),
+  "band": zod.string().optional(),
+  "status": zod.string().optional(),
+  "error": zod.string().optional()
+})),
+  "creditsSpent": zod.number()
+})
+
+
+export const ListProspectListsQueryParams = zod.object({
+  "dealId": zod.coerce.string().optional()
+})
+
+export const ListProspectListsResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "query": zod.string().nullish(),
+  "dealId": zod.string().nullish(),
+  "size": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "replied": zod.number(),
+  "verified": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListProspectListsResponse = zod.array(ListProspectListsResponseItem)
+
+
+
+
+
+export const CreateProspectListBody = zod.object({
+  "name": zod.string().min(1),
+  "description": zod.string().optional(),
+  "dealId": zod.string().optional()
+})
+
+
+export const GetProspectListParams = zod.object({
+  "listId": zod.coerce.string()
+})
+
+export const GetProspectListResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "query": zod.string().nullish(),
+  "dealId": zod.string().nullish(),
+  "size": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "replied": zod.number(),
+  "verified": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "contacts": zod.array(zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "confidence": zod.number().nullish(),
+  "band": zod.string().nullish(),
+  "verification": zod.string().nullish(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})),
+  "stage": zod.string(),
+  "unsubscribed": zod.boolean().optional(),
+  "notes": zod.string(),
+  "originQuery": zod.string().nullish(),
+  "lastActivityAt": zod.coerce.date().nullish(),
+  "addedAt": zod.coerce.date().nullish(),
+  "lists": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+})),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+})),
+  "createdAt": zod.coerce.date()
+}))
+}))
+
+
+export const UpdateProspectListParams = zod.object({
+  "listId": zod.coerce.string()
+})
+
+
+
+
+export const UpdateProspectListBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "description": zod.string().optional()
+})
+
+export const UpdateProspectListResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "query": zod.string().nullish(),
+  "dealId": zod.string().nullish(),
+  "size": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "replied": zod.number(),
+  "verified": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const DeleteProspectListParams = zod.object({
+  "listId": zod.coerce.string()
+})
+
+
+/**
+ * @summary Save search results (leads) or existing contacts to a list. listId "new" creates the list.
+ */
+export const AddProspectsToListParams = zod.object({
+  "listId": zod.coerce.string()
+})
+
+export const AddProspectsToListBody = zod.object({
+  "name": zod.string().optional().describe('Name for a new list (listId = new)'),
+  "query": zod.string().optional(),
+  "searchId": zod.string().optional(),
+  "dealId": zod.string().optional(),
+  "leads": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "department": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "emailScore": zod.number().nullish(),
+  "verification": zod.union([zod.object({
+  "status": zod.string(),
+  "score": zod.number().nullish(),
+  "date": zod.string().nullish(),
+  "fromFinder": zod.boolean().optional()
+}),zod.null()]).optional(),
+  "acceptAll": zod.boolean().optional(),
+  "confidence": zod.number(),
+  "band": zod.string(),
+  "status": zod.string(),
+  "relevance": zod.number().optional(),
+  "broaderMatch": zod.boolean().optional(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})).optional(),
+  "contactId": zod.string().nullish(),
+  "inLists": zod.array(zod.string()).optional(),
+  "stage": zod.string().nullish(),
+  "searchId": zod.string().nullish()
+})).optional(),
+  "contactIds": zod.array(zod.string()).optional()
+})
+
+export const AddProspectsToListResponse = zod.object({
+  "added": zod.number(),
+  "already": zod.number(),
+  "contactIds": zod.array(zod.string()),
+  "list": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "query": zod.string().nullish(),
+  "dealId": zod.string().nullish(),
+  "size": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "replied": zod.number(),
+  "verified": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+export const RemoveProspectsFromListParams = zod.object({
+  "listId": zod.coerce.string()
+})
+
+export const RemoveProspectsFromListBody = zod.object({
+  "contactIds": zod.array(zod.string())
+})
+
+
+export const GetProspectContactParams = zod.object({
+  "contactId": zod.coerce.string()
+})
+
+export const GetProspectContactResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "confidence": zod.number().nullish(),
+  "band": zod.string().nullish(),
+  "verification": zod.string().nullish(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})),
+  "stage": zod.string(),
+  "unsubscribed": zod.boolean().optional(),
+  "notes": zod.string(),
+  "originQuery": zod.string().nullish(),
+  "lastActivityAt": zod.coerce.date().nullish(),
+  "addedAt": zod.coerce.date().nullish(),
+  "lists": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+})),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+})),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.string(),
+  "contactId": zod.string().nullish(),
+  "sequenceId": zod.string().nullish(),
+  "messageId": zod.string().nullish(),
+  "meta": zod.record(zod.string(), zod.unknown()).nullish(),
+  "at": zod.coerce.date(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "sequenceName": zod.string().nullish()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "contactId": zod.string(),
+  "stepIndex": zod.number(),
+  "to": zod.string(),
+  "subject": zod.string(),
+  "text": zod.string(),
+  "status": zod.string(),
+  "error": zod.string().nullish(),
+  "simulated": zod.boolean(),
+  "opens": zod.number(),
+  "clicks": zod.number(),
+  "sentAt": zod.coerce.date().nullish(),
+  "openedAt": zod.coerce.date().nullish(),
+  "clickedAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "bouncedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "sequenceName": zod.string().nullish()
+}))
+}))
+
+
+export const UpdateProspectContactParams = zod.object({
+  "contactId": zod.coerce.string()
+})
+
+export const UpdateProspectContactBody = zod.object({
+  "stage": zod.enum(['new', 'contacted', 'opened', 'clicked', 'replied', 'interested', 'meeting', 'not_interested', 'bounced', 'unsubscribed']).optional(),
+  "notes": zod.string().optional(),
+  "firstName": zod.string().optional(),
+  "lastName": zod.string().optional(),
+  "title": zod.string().optional(),
+  "company": zod.string().optional()
+})
+
+export const UpdateProspectContactResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "confidence": zod.number().nullish(),
+  "band": zod.string().nullish(),
+  "verification": zod.string().nullish(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})),
+  "stage": zod.string(),
+  "unsubscribed": zod.boolean().optional(),
+  "notes": zod.string(),
+  "originQuery": zod.string().nullish(),
+  "lastActivityAt": zod.coerce.date().nullish(),
+  "addedAt": zod.coerce.date().nullish(),
+  "lists": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+})),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+})),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.string(),
+  "contactId": zod.string().nullish(),
+  "sequenceId": zod.string().nullish(),
+  "messageId": zod.string().nullish(),
+  "meta": zod.record(zod.string(), zod.unknown()).nullish(),
+  "at": zod.coerce.date(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "sequenceName": zod.string().nullish()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "contactId": zod.string(),
+  "stepIndex": zod.number(),
+  "to": zod.string(),
+  "subject": zod.string(),
+  "text": zod.string(),
+  "status": zod.string(),
+  "error": zod.string().nullish(),
+  "simulated": zod.boolean(),
+  "opens": zod.number(),
+  "clicks": zod.number(),
+  "sentAt": zod.coerce.date().nullish(),
+  "openedAt": zod.coerce.date().nullish(),
+  "clickedAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "bouncedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "sequenceName": zod.string().nullish()
+}))
+}))
+
+
+export const getSequenceTemplateResponseDelayDaysMin = 0;
+export const getSequenceTemplateResponseDelayDaysMax = 365;
+
+
+
+export const GetSequenceTemplateResponseItem = zod.object({
+  "id": zod.string().optional(),
+  "delayDays": zod.number().min(getSequenceTemplateResponseDelayDaysMin).max(getSequenceTemplateResponseDelayDaysMax),
+  "subject": zod.string(),
+  "body": zod.string()
+})
+export const GetSequenceTemplateResponse = zod.array(GetSequenceTemplateResponseItem)
+
+
+export const listSequencesResponseStepsItemDelayDaysMin = 0;
+export const listSequencesResponseStepsItemDelayDaysMax = 365;
+
+
+
+export const ListSequencesResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "status": zod.enum(['active', 'paused']),
+  "steps": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "delayDays": zod.number().min(listSequencesResponseStepsItemDelayDaysMin).max(listSequencesResponseStepsItemDelayDaysMax),
+  "subject": zod.string(),
+  "body": zod.string()
+})),
+  "stats": zod.object({
+  "enrolled": zod.number(),
+  "active": zod.number(),
+  "finished": zod.number(),
+  "sent": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "clicked": zod.number(),
+  "replied": zod.number(),
+  "bounced": zod.number(),
+  "unsubscribed": zod.number(),
+  "openRate": zod.number(),
+  "clickRate": zod.number(),
+  "replyRate": zod.number()
+}),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListSequencesResponse = zod.array(ListSequencesResponseItem)
+
+
+
+export const createSequenceBodyStepsItemDelayDaysMin = 0;
+export const createSequenceBodyStepsItemDelayDaysMax = 365;
+
+
+
+export const CreateSequenceBody = zod.object({
+  "name": zod.string().min(1),
+  "steps": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "delayDays": zod.number().min(createSequenceBodyStepsItemDelayDaysMin).max(createSequenceBodyStepsItemDelayDaysMax),
+  "subject": zod.string(),
+  "body": zod.string()
+})).optional()
+})
+
+
+export const GetSequenceParams = zod.object({
+  "sequenceId": zod.coerce.string()
+})
+
+export const getSequenceResponseOneStepsItemDelayDaysMin = 0;
+export const getSequenceResponseOneStepsItemDelayDaysMax = 365;
+
+
+
+export const GetSequenceResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "status": zod.enum(['active', 'paused']),
+  "steps": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "delayDays": zod.number().min(getSequenceResponseOneStepsItemDelayDaysMin).max(getSequenceResponseOneStepsItemDelayDaysMax),
+  "subject": zod.string(),
+  "body": zod.string()
+})),
+  "stats": zod.object({
+  "enrolled": zod.number(),
+  "active": zod.number(),
+  "finished": zod.number(),
+  "sent": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "clicked": zod.number(),
+  "replied": zod.number(),
+  "bounced": zod.number(),
+  "unsubscribed": zod.number(),
+  "openRate": zod.number(),
+  "clickRate": zod.number(),
+  "replyRate": zod.number()
+}),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "enrollments": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+}))
+}))
+
+
+export const UpdateSequenceParams = zod.object({
+  "sequenceId": zod.coerce.string()
+})
+
+
+export const updateSequenceBodyStepsItemDelayDaysMin = 0;
+export const updateSequenceBodyStepsItemDelayDaysMax = 365;
+
+
+
+
+export const UpdateSequenceBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "status": zod.enum(['active', 'paused']).optional(),
+  "steps": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "delayDays": zod.number().min(updateSequenceBodyStepsItemDelayDaysMin).max(updateSequenceBodyStepsItemDelayDaysMax),
+  "subject": zod.string(),
+  "body": zod.string()
+})).min(1).optional()
+})
+
+export const updateSequenceResponseOneStepsItemDelayDaysMin = 0;
+export const updateSequenceResponseOneStepsItemDelayDaysMax = 365;
+
+
+
+export const UpdateSequenceResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "status": zod.enum(['active', 'paused']),
+  "steps": zod.array(zod.object({
+  "id": zod.string().optional(),
+  "delayDays": zod.number().min(updateSequenceResponseOneStepsItemDelayDaysMin).max(updateSequenceResponseOneStepsItemDelayDaysMax),
+  "subject": zod.string(),
+  "body": zod.string()
+})),
+  "stats": zod.object({
+  "enrolled": zod.number(),
+  "active": zod.number(),
+  "finished": zod.number(),
+  "sent": zod.number(),
+  "contacted": zod.number(),
+  "opened": zod.number(),
+  "clicked": zod.number(),
+  "replied": zod.number(),
+  "bounced": zod.number(),
+  "unsubscribed": zod.number(),
+  "openRate": zod.number(),
+  "clickRate": zod.number(),
+  "replyRate": zod.number()
+}),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "enrollments": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+}))
+}))
+
+
+export const DeleteSequenceParams = zod.object({
+  "sequenceId": zod.coerce.string()
+})
+
+
+export const EnrollInSequenceParams = zod.object({
+  "sequenceId": zod.coerce.string()
+})
+
+export const EnrollInSequenceBody = zod.object({
+  "contactIds": zod.array(zod.string()).optional(),
+  "listId": zod.string().optional()
+})
+
+export const EnrollInSequenceResponse = zod.object({
+  "enrolled": zod.number(),
+  "skipped": zod.array(zod.object({
+  "name": zod.string(),
+  "reason": zod.string()
+}))
+})
+
+
+export const ActOnEnrollmentParams = zod.object({
+  "enrollmentId": zod.coerce.string()
+})
+
+export const ActOnEnrollmentBody = zod.object({
+  "action": zod.enum(['pause', 'resume', 'stop', 'send_now'])
+})
+
+export const ActOnEnrollmentResponse = zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+})
+
+
+export const GetOutreachActivityResponse = zod.object({
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.string(),
+  "contactId": zod.string().nullish(),
+  "sequenceId": zod.string().nullish(),
+  "messageId": zod.string().nullish(),
+  "meta": zod.record(zod.string(), zod.unknown()).nullish(),
+  "at": zod.coerce.date(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "sequenceName": zod.string().nullish()
+})),
+  "upcoming": zod.array(zod.object({
+  "enrollmentId": zod.string(),
+  "at": zod.coerce.date(),
+  "step": zod.number(),
+  "steps": zod.number(),
+  "sequenceId": zod.string().optional(),
+  "sequenceName": zod.string().nullish(),
+  "subject": zod.string(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional()
+})),
+  "sent": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "contactId": zod.string(),
+  "stepIndex": zod.number(),
+  "to": zod.string(),
+  "subject": zod.string(),
+  "text": zod.string(),
+  "status": zod.string(),
+  "error": zod.string().nullish(),
+  "simulated": zod.boolean(),
+  "opens": zod.number(),
+  "clicks": zod.number(),
+  "sentAt": zod.coerce.date().nullish(),
+  "openedAt": zod.coerce.date().nullish(),
+  "clickedAt": zod.coerce.date().nullish(),
+  "repliedAt": zod.coerce.date().nullish(),
+  "bouncedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "sequenceName": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary Mark a reply (or, with simulated sending, fake an open/click/bounce)
+ */
+export const RecordMessageSignalParams = zod.object({
+  "messageId": zod.coerce.string()
+})
+
+export const RecordMessageSignalBody = zod.object({
+  "type": zod.enum(['opened', 'clicked', 'replied', 'bounced', 'unsubscribed'])
+})
+
+
+export const GetOutreachSettingsResponse = zod.object({
+  "fromName": zod.string(),
+  "fromEmail": zod.string(),
+  "company": zod.string(),
+  "dailyLimit": zod.number(),
+  "mailer": zod.string(),
+  "simulatedSending": zod.boolean(),
+  "trackingBaseUrl": zod.string()
+})
+
+
+export const updateOutreachSettingsBodyDailyLimitMax = 2000;
+
+
+
+export const UpdateOutreachSettingsBody = zod.object({
+  "fromName": zod.string().optional(),
+  "fromEmail": zod.string().optional(),
+  "company": zod.string().optional(),
+  "dailyLimit": zod.number().min(1).max(updateOutreachSettingsBodyDailyLimitMax).optional()
+})
+
+export const UpdateOutreachSettingsResponse = zod.object({
+  "fromName": zod.string(),
+  "fromEmail": zod.string(),
+  "company": zod.string(),
+  "dailyLimit": zod.number(),
+  "mailer": zod.string(),
+  "simulatedSending": zod.boolean(),
+  "trackingBaseUrl": zod.string()
+})
+
+
+/**
+ * @summary Fault-Line Map — our executives matched to the prospect's
+ */
+export const GetDealFaultLinesParams = zod.object({
+  "dealId": zod.coerce.string()
+})
+
+export const GetDealFaultLinesResponse = zod.object({
+  "dealId": zod.string(),
+  "dealName": zod.string(),
+  "account": zod.string(),
+  "epicenter": zod.string().nullable().describe('Weakest line — where the deal is most likely to stall'),
+  "lines": zod.array(zod.object({
+  "line": zod.enum(['executive', 'financial', 'technical', 'champion']),
+  "ourLabel": zod.string(),
+  "theirLabel": zod.string(),
+  "ourOwner": zod.union([zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}),zod.null()]).optional(),
+  "theirContact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "confidence": zod.number().nullish(),
+  "band": zod.string().nullish(),
+  "verification": zod.string().nullish(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})),
+  "stage": zod.string(),
+  "unsubscribed": zod.boolean().optional(),
+  "notes": zod.string(),
+  "originQuery": zod.string().nullish(),
+  "lastActivityAt": zod.coerce.date().nullish(),
+  "addedAt": zod.coerce.date().nullish(),
+  "lists": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+})),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]).optional(),
+  "strength": zod.enum(['unmatched', 'locked', 'active', 'strong']),
+  "searchQuery": zod.string().describe('3 Degrees query that finds this person at the account')
+}))
+})
+
+
+export const SetDealFaultLineParams = zod.object({
+  "dealId": zod.coerce.string()
+})
+
+export const SetDealFaultLineBody = zod.object({
+  "line": zod.enum(['executive', 'financial', 'technical', 'champion']),
+  "ourOwnerId": zod.string().nullish(),
+  "theirContactId": zod.string().nullish(),
+  "lead": zod.object({
+  "id": zod.string().optional(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "department": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "emailScore": zod.number().nullish(),
+  "verification": zod.union([zod.object({
+  "status": zod.string(),
+  "score": zod.number().nullish(),
+  "date": zod.string().nullish(),
+  "fromFinder": zod.boolean().optional()
+}),zod.null()]).optional(),
+  "acceptAll": zod.boolean().optional(),
+  "confidence": zod.number(),
+  "band": zod.string(),
+  "status": zod.string(),
+  "relevance": zod.number().optional(),
+  "broaderMatch": zod.boolean().optional(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})).optional(),
+  "contactId": zod.string().nullish(),
+  "inLists": zod.array(zod.string()).optional(),
+  "stage": zod.string().nullish(),
+  "searchId": zod.string().nullish()
+}).optional()
+})
+
+export const SetDealFaultLineResponse = zod.object({
+  "dealId": zod.string(),
+  "dealName": zod.string(),
+  "account": zod.string(),
+  "epicenter": zod.string().nullable().describe('Weakest line — where the deal is most likely to stall'),
+  "lines": zod.array(zod.object({
+  "line": zod.enum(['executive', 'financial', 'technical', 'champion']),
+  "ourLabel": zod.string(),
+  "theirLabel": zod.string(),
+  "ourOwner": zod.union([zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "email": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}),zod.null()]).optional(),
+  "theirContact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "domain": zod.string().nullish(),
+  "linkedinUrl": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "seniority": zod.string().nullish(),
+  "confidence": zod.number().nullish(),
+  "band": zod.string().nullish(),
+  "verification": zod.string().nullish(),
+  "why": zod.array(zod.string()),
+  "sources": zod.array(zod.object({
+  "domain": zod.string().optional(),
+  "uri": zod.string().optional(),
+  "lastSeen": zod.string().nullish()
+})),
+  "stage": zod.string(),
+  "unsubscribed": zod.boolean().optional(),
+  "notes": zod.string(),
+  "originQuery": zod.string().nullish(),
+  "lastActivityAt": zod.coerce.date().nullish(),
+  "addedAt": zod.coerce.date().nullish(),
+  "lists": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+})),
+  "enrollments": zod.array(zod.object({
+  "id": zod.string(),
+  "sequenceId": zod.string(),
+  "sequenceName": zod.string().nullish(),
+  "contactId": zod.string(),
+  "listId": zod.string().nullish(),
+  "currentStep": zod.number(),
+  "status": zod.string(),
+  "nextSendAt": zod.coerce.date().nullish(),
+  "enrolledAt": zod.coerce.date(),
+  "endedAt": zod.coerce.date().nullish(),
+  "contact": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string().nullish(),
+  "title": zod.string().nullish(),
+  "company": zod.string().nullish(),
+  "stage": zod.string()
+}),zod.null()]).optional(),
+  "lastMessage": zod.object({
+  "subject": zod.string().optional(),
+  "sentAt": zod.coerce.date().nullish(),
+  "opens": zod.number().optional()
+}).nullish()
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]).optional(),
+  "strength": zod.enum(['unmatched', 'locked', 'active', 'strong']),
+  "searchQuery": zod.string().describe('3 Degrees query that finds this person at the account')
+}))
+})
+
+

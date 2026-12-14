@@ -13,6 +13,12 @@ import DealDetail from "@/pages/DealDetail";
 import Owners from "@/pages/Owners";
 import OwnerBook from "@/pages/OwnerBook";
 import FrictionRadar from "@/pages/FrictionRadar";
+import Prospect from "@/pages/threedeg/Prospect";
+import { ProspectLists, ProspectListDetail } from "@/pages/threedeg/Lists";
+import { SequencesIndex, SequenceDetail } from "@/pages/threedeg/Sequences";
+import Signals from "@/pages/threedeg/Signals";
+import OutreachSettings from "@/pages/threedeg/OutreachSettings";
+import FaultLineMap from "@/pages/threedeg/FaultLineMap";
 
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -190,6 +196,17 @@ function ClerkProviderWithRoutes() {
             <Route path="/owners"><ProtectedRoute component={Owners} /></Route>
             <Route path="/owners/:ownerId"><ProtectedRoute component={OwnerBook} /></Route>
             <Route path="/friction-radar"><ProtectedRoute component={FrictionRadar} /></Route>
+            <Route path="/deals/:dealId/fault-lines"><ProtectedRoute component={FaultLineMap} /></Route>
+
+            {/* 3 Degrees — prospecting & outreach */}
+            <Route path="/3deg"><ProtectedRoute component={Prospect} /></Route>
+            <Route path="/3deg/search/:searchId"><ProtectedRoute component={Prospect} /></Route>
+            <Route path="/3deg/lists"><ProtectedRoute component={ProspectLists} /></Route>
+            <Route path="/3deg/lists/:listId"><ProtectedRoute component={ProspectListDetail} /></Route>
+            <Route path="/3deg/sequences"><ProtectedRoute component={SequencesIndex} /></Route>
+            <Route path="/3deg/sequences/:sequenceId"><ProtectedRoute component={SequenceDetail} /></Route>
+            <Route path="/3deg/signals"><ProtectedRoute component={Signals} /></Route>
+            <Route path="/3deg/settings"><ProtectedRoute component={OutreachSettings} /></Route>
 
             <Route component={NotFound} />
           </Switch>
