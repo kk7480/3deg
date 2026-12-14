@@ -1,0 +1,52 @@
+:root {
+  /* DARK THEME — Seismo instrument panel (single source of truth) */
+  --coral: #FF8F8F;
+  --butter: #FFF1CB;
+  --sky: #C2E2FA;
+  --lilac: #B7A3E3;
+
+  --panel-bg: #0B0E16;
+  --panel-elev: #0F1320;
+  --panel-surface: #131722;
+  --panel-border: #1F2636;
+  --panel-muted: #2E364A;
+
+  --text-main: #FFFFFF;
+  --text-muted: #8E98B0;
+  --text-onpanel: #FFFFFF;
+
+  --trace-glow: 0 0 12px;
+  --panel-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 12px 32px -16px rgba(0, 0, 0, 0.6);
+
+  --font-mono: 'JetBrains Mono', 'Space Mono', 'IBM Plex Mono', monospace;
+  --font-sans: 'Inter', sans-serif;
+}
+
+body {
+  background-color: var(--panel-bg);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+}
+
+.instrument-panel {
+  background-color: var(--panel-surface);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main);
+  box-shadow: var(--panel-shadow);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.text-coral { color: var(--coral); }
+.text-butter { color: var(--butter); }
+.text-sky { color: var(--sky); }
+.text-lilac { color: var(--lilac); }
+
+.bg-coral { background-color: var(--coral); }
+.bg-butter { background-color: var(--butter); }
+.bg-sky { background-color: var(--sky); }
+.bg-lilac { background-color: var(--lilac); }

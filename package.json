@@ -1,15 +1,16 @@
 {
-  "name": "3deg",
-  "version": "0.1.0",
-  "description": "3 Degrees — lead resolution & management (part of Seismo). Turns partial contact lists into verified leads via Hunter.io.",
-  "type": "module",
-  "private": true,
-  "bin": { "3deg": "bin/3deg.js" },
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "HUNTER_MOCK=1 node src/server.js",
-    "cli": "node bin/3deg.js",
-    "test": "node --test test/*.test.js"
+    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
-  "engines": { "node": ">=22" }
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.8.3",
+    "typescript": "~5.9.3"
+  }
 }

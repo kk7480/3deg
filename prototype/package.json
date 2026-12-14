@@ -1,0 +1,15 @@
+{
+  "name": "3deg",
+  "version": "0.1.0",
+  "description": "3 Degrees — lead resolution & management (part of Seismo). Turns partial contact lists into verified leads via Hunter.io.",
+  "type": "module",
+  "private": true,
+  "bin": { "3deg": "bin/3deg.js" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "HUNTER_MOCK=1 node src/server.js",
+    "cli": "node bin/3deg.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=22" }
+}

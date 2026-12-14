@@ -1,0 +1,620 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Seismo CRM API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: tenant
+  - name: deals
+  - name: shocks
+  - name: actions
+  - name: friction
+  - name: owners
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /tenant/rollup:
+    get:
+      operationId: getTenantRollup
+      tags: [tenant]
+      summary: Dashboard summary for current tenant
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TenantRollup" }
+
+  /tenant/me:
+    get:
+      operationId: getCurrentTenant
+      tags: [tenant]
+      summary: Current Clerk-bound tenant (org) profile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tenant" }
+
+  /deals:
+    get:
+      operationId: listDeals
+      tags: [deals]
+      parameters:
+        - { name: phase, in: query, required: false, schema: { $ref: "#/components/schemas/DealPhase" } }
+        - { name: ownerId, in: query, required: false, schema: { type: string } }
+        - { name: search, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Deal" }
+    post:
+      operationId: createDeal
+      tags: [deals]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DealInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deal" }
+
+  /deals/{dealId}:
+    get:
+      operationId: getDeal
+      tags: [deals]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DealDetail" }
+    patch:
+      operationId: updateDeal
+      tags: [deals]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DealUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deal" }
+    delete:
+      operationId: deleteDeal
+      tags: [deals]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Deleted }
+
+  /deals/{dealId}/timeline:
+    get:
+      operationId: getDealTimeline
+      tags: [deals]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DealTimeline" }
+
+  /deals/{dealId}/shocks:
+    get:
+      operationId: listDealShocks
+      tags: [shocks]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Shock" }
+    post:
+      operationId: createDealShock
+      tags: [shocks]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShockInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Shock" }
+
+  /shocks/recent:
+    get:
+      operationId: listRecentShocks
+      tags: [shocks]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ShockWithDeal" }
+
+  /deals/{dealId}/action-items:
+    get:
+      operationId: listDealActionItems
+      tags: [actions]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ActionItem" }
+    post:
+      operationId: createDealActionItem
+      tags: [actions]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ActionItemInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionItem" }
+
+  /action-items/{actionId}:
+    patch:
+      operationId: updateActionItem
+      tags: [actions]
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ActionItemUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionItem" }
+    delete:
+      operationId: deleteActionItem
+      tags: [actions]
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Deleted }
+
+  /deals/{dealId}/friction-signals:
+    get:
+      operationId: listDealFrictionSignals
+      tags: [friction]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FrictionSignal" }
+    post:
+      operationId: createDealFrictionSignal
+      tags: [friction]
+      parameters:
+        - { name: dealId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FrictionSignalInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FrictionSignal" }
+
+  /friction-radar:
+    get:
+      operationId: getFrictionRadar
+      tags: [friction]
+      summary: Tenant-wide friction signal aggregate
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FrictionRadar" }
+
+  /owners:
+    get:
+      operationId: listOwners
+      tags: [owners]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Owner" }
+    post:
+      operationId: createOwner
+      tags: [owners]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OwnerInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Owner" }
+
+  /owners/{ownerId}/book:
+    get:
+      operationId: getOwnerBook
+      tags: [owners]
+      parameters:
+        - { name: ownerId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OwnerBook" }
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    DealPhase:
+      type: string
+      enum: [initial_shock, locked_plate, s_wave, silent_crisis, main_event, closed_won, closed_lost]
+
+    ShockKind:
+      type: string
+      enum: [meeting, email, call, milestone, risk, win, note]
+
+    FrictionKind:
+      type: string
+      enum: [pricing, legal, security, technical, champion_loss, timing, no_response]
+
+    FrictionSeverity:
+      type: string
+      enum: [low, medium, high, critical]
+
+    ActionStatus:
+      type: string
+      enum: [open, in_progress, done, blocked]
+
+    Tenant:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        slug: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    Owner:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: ["string", "null"] }
+        avatarUrl: { type: ["string", "null"] }
+        title: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    OwnerInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        email: { type: string }
+        avatarUrl: { type: string }
+        title: { type: string }
+
+    Deal:
+      type: object
+      required: [id, name, account, phase, magnitude, valueCents, ownerId, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        account: { type: string }
+        phase: { $ref: "#/components/schemas/DealPhase" }
+        magnitude: { type: number, description: "Seismic magnitude 0.0-10.0" }
+        valueCents: { type: integer }
+        currency: { type: string }
+        ownerId: { type: string }
+        ownerName: { type: ["string", "null"] }
+        epicenter: { type: ["string", "null"], description: "Primary contact / champion" }
+        nextEventAt: { type: ["string", "null"], format: date-time }
+        closeDate: { type: ["string", "null"], format: date }
+        probability: { type: ["integer", "null"], minimum: 0, maximum: 100 }
+        tags:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    DealInput:
+      type: object
+      required: [name, account, ownerId, valueCents]
+      properties:
+        name: { type: string, minLength: 1 }
+        account: { type: string, minLength: 1 }
+        ownerId: { type: string }
+        phase: { $ref: "#/components/schemas/DealPhase" }
+        magnitude: { type: number }
+        valueCents: { type: integer, minimum: 0 }
+        currency: { type: string }
+        epicenter: { type: string }
+        closeDate: { type: string, format: date }
+        probability: { type: integer, minimum: 0, maximum: 100 }
+        tags:
+          type: array
+          items: { type: string }
+
+    DealUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        account: { type: string, minLength: 1 }
+        ownerId: { type: string }
+        phase: { $ref: "#/components/schemas/DealPhase" }
+        magnitude: { type: number }
+        valueCents: { type: integer, minimum: 0 }
+        currency: { type: string }
+        epicenter: { type: string }
+        nextEventAt: { type: string, format: date-time }
+        closeDate: { type: string, format: date }
+        probability: { type: integer, minimum: 0, maximum: 100 }
+        tags:
+          type: array
+          items: { type: string }
+
+    DealDetail:
+      allOf:
+        - $ref: "#/components/schemas/Deal"
+        - type: object
+          required: [shocks, actionItems, frictionSignals]
+          properties:
+            shocks:
+              type: array
+              items: { $ref: "#/components/schemas/Shock" }
+            actionItems:
+              type: array
+              items: { $ref: "#/components/schemas/ActionItem" }
+            frictionSignals:
+              type: array
+              items: { $ref: "#/components/schemas/FrictionSignal" }
+
+    Shock:
+      type: object
+      required: [id, dealId, kind, title, magnitude, occurredAt, createdAt]
+      properties:
+        id: { type: string }
+        dealId: { type: string }
+        kind: { $ref: "#/components/schemas/ShockKind" }
+        title: { type: string }
+        body: { type: ["string", "null"] }
+        magnitude: { type: number }
+        actorName: { type: ["string", "null"] }
+        occurredAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    ShockInput:
+      type: object
+      required: [kind, title, magnitude, occurredAt]
+      properties:
+        kind: { $ref: "#/components/schemas/ShockKind" }
+        title: { type: string, minLength: 1 }
+        body: { type: string }
+        magnitude: { type: number, minimum: 0, maximum: 10 }
+        actorName: { type: string }
+        occurredAt: { type: string, format: date-time }
+
+    ShockWithDeal:
+      allOf:
+        - $ref: "#/components/schemas/Shock"
+        - type: object
+          required: [dealName, account]
+          properties:
+            dealName: { type: string }
+            account: { type: string }
+
+    ActionItem:
+      type: object
+      required: [id, dealId, title, status, createdAt]
+      properties:
+        id: { type: string }
+        dealId: { type: string }
+        title: { type: string }
+        notes: { type: ["string", "null"] }
+        status: { $ref: "#/components/schemas/ActionStatus" }
+        ownerId: { type: ["string", "null"] }
+        ownerName: { type: ["string", "null"] }
+        dueAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    ActionItemInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1 }
+        notes: { type: string }
+        status: { $ref: "#/components/schemas/ActionStatus" }
+        ownerId: { type: string }
+        dueAt: { type: string, format: date-time }
+
+    ActionItemUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        notes: { type: string }
+        status: { $ref: "#/components/schemas/ActionStatus" }
+        ownerId: { type: string }
+        dueAt: { type: string, format: date-time }
+
+    FrictionSignal:
+      type: object
+      required: [id, dealId, kind, severity, summary, detectedAt, createdAt]
+      properties:
+        id: { type: string }
+        dealId: { type: string }
+        kind: { $ref: "#/components/schemas/FrictionKind" }
+        severity: { $ref: "#/components/schemas/FrictionSeverity" }
+        summary: { type: string }
+        detail: { type: ["string", "null"] }
+        resolvedAt: { type: ["string", "null"], format: date-time }
+        detectedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    FrictionSignalInput:
+      type: object
+      required: [kind, severity, summary]
+      properties:
+        kind: { $ref: "#/components/schemas/FrictionKind" }
+        severity: { $ref: "#/components/schemas/FrictionSeverity" }
+        summary: { type: string, minLength: 1 }
+        detail: { type: string }
+        detectedAt: { type: string, format: date-time }
+
+    PhaseCount:
+      type: object
+      required: [phase, count, valueCents]
+      properties:
+        phase: { $ref: "#/components/schemas/DealPhase" }
+        count: { type: integer }
+        valueCents: { type: integer }
+
+    TenantRollup:
+      type: object
+      required: [totalDeals, totalPipelineCents, avgMagnitude, phaseBreakdown, topDeals, recentShocks, activeFrictionCount]
+      properties:
+        totalDeals: { type: integer }
+        totalPipelineCents: { type: integer }
+        avgMagnitude: { type: number }
+        phaseBreakdown:
+          type: array
+          items: { $ref: "#/components/schemas/PhaseCount" }
+        topDeals:
+          type: array
+          items: { $ref: "#/components/schemas/Deal" }
+        recentShocks:
+          type: array
+          items: { $ref: "#/components/schemas/ShockWithDeal" }
+        activeFrictionCount: { type: integer }
+
+    DealTimeline:
+      type: object
+      required: [dealId, phases, currentPhase]
+      properties:
+        dealId: { type: string }
+        currentPhase: { $ref: "#/components/schemas/DealPhase" }
+        phases:
+          type: array
+          items: { $ref: "#/components/schemas/PhaseEvent" }
+
+    PhaseEvent:
+      type: object
+      required: [phase, enteredAt, shockCount]
+      properties:
+        phase: { $ref: "#/components/schemas/DealPhase" }
+        enteredAt: { type: string, format: date-time }
+        exitedAt: { type: ["string", "null"], format: date-time }
+        shockCount: { type: integer }
+        peakMagnitude: { type: number }
+
+    OwnerBook:
+      type: object
+      required: [owner, deals, totalPipelineCents, avgMagnitude, phaseBreakdown]
+      properties:
+        owner: { $ref: "#/components/schemas/Owner" }
+        deals:
+          type: array
+          items: { $ref: "#/components/schemas/Deal" }
+        totalPipelineCents: { type: integer }
+        avgMagnitude: { type: number }
+        phaseBreakdown:
+          type: array
+          items: { $ref: "#/components/schemas/PhaseCount" }
+
+    FrictionRadarItem:
+      type: object
+      required: [kind, severity, count]
+      properties:
+        kind: { $ref: "#/components/schemas/FrictionKind" }
+        severity: { $ref: "#/components/schemas/FrictionSeverity" }
+        count: { type: integer }
+
+    FrictionRadar:
+      type: object
+      required: [items, hotDeals, totalActive]
+      properties:
+        totalActive: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/FrictionRadarItem" }
+        hotDeals:
+          type: array
+          items: { $ref: "#/components/schemas/Deal" }
